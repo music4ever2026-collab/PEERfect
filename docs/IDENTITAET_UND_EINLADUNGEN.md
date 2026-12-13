@@ -233,3 +233,21 @@ Der Nutzer hat die Sicherheitsregel eindeutig bestätigt: **Wenn jemand „Für 
 - Tests müssen sicherstellen, dass auch exakte Namenssuche und alternative Endpunkte weder Profil noch Existenz des unsichtbaren Kontos offenlegen.
 
 Diese Vorgabe ist eine verbindliche Datenschutz- und Sicherheitsanforderung und hat Vorrang vor der allgemeinen Namenssuche.
+
+
+## Verbindliche Architekturergänzung vom 14.12.2026 – keine zentrale Auffindbarkeit
+
+Das bisherige Konzept der gezielten Namenssuche und eines zentralen Signalisierungsdienstes wird durch eine vollständig dezentrale App-zu-App-Kommunikation ersetzt.
+
+- Keine globale Namenssuche und kein zentrales PEERfect-Nutzerverzeichnis.
+- Kontaktaufnahme über einen persönlich erzeugten, teilbaren Sichtbarkeits-/Kontakteinladungslink oder alternativ über den dazugehörigen QR-Code.
+- Link und QR-Code können über einen selbst gewählten Kanal weitergegeben werden, z. B. E-Mail oder Messenger.
+- Der Besitz oder das Öffnen des Links/QR-Codes stellt keine Freundschaft her. Es wird nur eine Kontaktanfrage ermöglicht; der Empfänger muss ausdrücklich annehmen oder ablehnen.
+- Ein weitergeleiteter Link kann von Dritten verwendet werden; die zwingende Bestätigung durch den Empfänger bleibt deshalb bestehen.
+- Keine zentrale PEERfect-Signalisierung, Kontaktvermittlung, Kontodatenbank oder Relay-Infrastruktur. Nachrichten und Dateien sollen direkt zwischen den Apps übertragen werden.
+- Wenn ein Gerät nicht direkt erreichbar ist, wird keine externe Vermittlung oder Zwischenspeicherung eingesetzt. Die App erklärt das Problem und unterstützt mit einer Verbindungsdiagnose.
+- Die bisherige Idee einer öffentlichen Gruppensuche ist mit dem Wegfall eines zentralen Verzeichnisses nicht vereinbar und muss durch ein dezentrales Einladungs-/Teilungsmodell ersetzt werden.
+
+**Offene Sicherheitsfrage:** Vollständige Unsichtbarkeit („Für niemanden sichtbar“) bleibt bestehen. Eine bewusst erstellte persönliche Einladung muss als explizite, vom Nutzer kontrollierte Freigabe behandelt werden und darf nicht zu allgemeiner Auffindbarkeit führen. Widerruf, Ablauf, Mehrfachverwendung, Replay-Schutz und sichere direkte Übermittlung sind noch auszuarbeiten.
+
+**Status:** Produktprinzipien für Link/QR und Empfängerbestätigung bestätigt; technische Umsetzung und dezentrales Verbindungsprotokoll offen.
