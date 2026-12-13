@@ -27,12 +27,16 @@ Die App-Oberfläche und alle von uns erstellten Texte sind ausschließlich **Deu
 
 Geplant:
 - Einzelchats und Gruppenchats.
-- Familienkontakte und Erkennung registrierter Familienmitglieder.
-- Keine öffentliche Benutzerliste.
+- Kontakte aus Familie und Freundeskreis; kein starrer Familienkreis.
+- Keine öffentliche Benutzerliste oder offene Suche.
 - Ende-zu-Ende-verschlüsselte Nachrichten.
-- Sichere Geräte- und Identitätsbindung.
+- Interne technische Nutzer-/Gerätekennungen und kryptografische Gerätebindung, ohne dass Nutzer Schlüssel oder Identitätsdaten eingeben müssen.
 
-Die konkreten Chat-Funktionen und das Onboarding werden noch spezifiziert.
+**Bestätigte einfache Anmeldung:** Nach Installation ist nur ein Anzeigename Pflicht. Er darf Klarname oder Nickname sein. Profilfoto und alle weiteren Angaben sind freiwillig. Keine Pflicht-Telefonnummer, E-Mail-Adresse oder Klarnamenprüfung. Nutzer sollen gegenüber anderen pseudonym auftreten können.
+
+**Einladungen:** Auch normale Mitglieder dürfen andere Personen einladen. Beispiel: Die Ehefrau kann eine Freundin einladen. Eine Einladung gewährt nur den vorgesehenen Kontakt-/Gruppenzugang und öffnet nicht automatisch private Chats oder Dateien. Die genaue Kontakt-/Gruppen-UX wird noch spezifiziert.
+
+Die technische Identität bleibt intern und unsichtbar im Hintergrund; sie dient nur Gerätesicherheit und Berechtigungsprüfung. Vollständige Anonymität gegenüber Signalisierungsdienst/Netzinfrastruktur wird nicht versprochen; notwendige Metadaten sind zu minimieren und transparent zu dokumentieren.
 
 ## 4. Dateifreigaben
 
@@ -151,7 +155,7 @@ Diese Muster sind Referenzen, keine bereits für PEERfect eingerichtete Updatefu
 
 ## 9. Nächste Schritte
 
-1. Architektur für Android-App, Familienidentitäten, Einladungen und Signalisierung ausarbeiten.
+1. Kontakt- und Gruppenmodell einschließlich Einladungen durch normale Mitglieder ausarbeiten.
 2. WebRTC/RTCDataChannel als bevorzugte Option gegen Android-Bibliotheksreife, reine Direktverbindung (STUN, TURN aus) und Gerätekompatibilität prüfen; noch keine endgültige Festlegung.
 3. Android-Hintergrundbetrieb anhand der aktuellen Foreground-Service- und User-Initiated-Data-Transfer-Regeln konkret planen.
 3. Rechte-/Freigabemodell für Ordner und Dateien präzisieren (Vererbung, individuelle Ausnahmen, Widerruf und Löschverhalten).
@@ -164,6 +168,6 @@ Diese Muster sind Referenzen, keine bereits für PEERfect eingerichtete Updatefu
 
 **Erledigt:** Repository geprüft; `development` angelegt; PEERfect-Konzept und feste P2P-Entscheidung dokumentiert; vier APK-Signierungs-Secrets in den Referenzprojekten verifiziert und vom Nutzer in PEERfect eingetragen; TSL1-Public-Key direkt aus Licence Studio erhalten, vom Nutzer bestätigt und Fingerprint unabhängig gegengeprüft; APK- und TSL1-Schlüssel klar voneinander abgegrenzt.
 
-**Offen:** WebRTC-Implementierungs-/Bibliothekswahl und finale P2P-Verbindungsarchitektur; Identität/Einladung und Berechtigungen; Android-Hintergrundbetrieb; App-Grundgerüst; TSL1-Verifier-Implementierung; Update-/Release-Pipeline. **Erledigt:** Paketname/Application ID `de.vold3mort.peerfect` festgelegt. Noch keine App-Implementierung, Builds oder Actions gestartet.
+**Offen:** WebRTC-Implementierungs-/Bibliothekswahl und finale P2P-Verbindungsarchitektur; Kontakt-/Gruppenmodell und Einladungsablauf; minimale interne Geräteidentität und Wiederherstellung; Berechtigungen; Android-Hintergrundbetrieb; App-Grundgerüst; TSL1-Verifier-Implementierung; Update-/Release-Pipeline. **Erledigt:** Paketname/Application ID `de.vold3mort.peerfect` festgelegt; einfacher Profilstart (Name Pflicht, Foto/weitere Angaben freiwillig), pseudonyme Nutzung und Einladungen auch durch normale Mitglieder als Produktvorgabe festgehalten. Noch keine App-Implementierung, Builds oder Actions gestartet.
 
 **Wichtig:** Dieses Dokument nach jedem größeren Arbeitsschritt aktualisieren, damit ein neuer Chat nahtlos fortsetzen kann.
