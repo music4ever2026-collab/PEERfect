@@ -316,3 +316,18 @@ Das neue Konzeptdokument [docs/KONTAKTE_EINLADUNGEN_GERAETE.md](KONTAKTE_EINLADU
 **Status:** Produktabläufe als Entwurf dokumentiert; noch nicht abschließend freigegeben sind Tokenlaufzeiten/Mehrfachverwendung, Wiederherstellungsformat, kryptografische Details, Missbrauchsschutz der Namenssuche und E2EE-Schlüsselwechsel beim Gerätewiderruf. Keine App-Implementierung, Builds oder GitHub Actions gestartet.
 
 **Nächste Schritte:** Konzept gemeinsam finalisieren; danach Token-/Geräte-/Wiederherstellungs-Datenmodell und Sicherheitsarchitektur ausarbeiten. Erst anschließend Implementierung planen.
+
+
+## Ergänzung vom 14.12.2026 – verbindliche vollständige Unsichtbarkeit
+
+Der Nutzer hat die Profil-Sichtbarkeit **„Für niemanden sichtbar“** ausdrücklich als maßgebliche Sicherheitsregel festgelegt: **Unsichtbar ist unsichtbar.** Ein solches Konto darf von anderen Nutzern nicht gefunden werden – ausdrücklich auch nicht durch die exakte Suche nach dem eindeutigen PEERfect-Namen.
+
+- Keine Suchtreffer, keine alternative Auffindbarkeit und keine direkte Profilauflösung für andere Nutzer.
+- Keine neuen Kontaktanfragen über Namenssuche oder Umgehungswege.
+- Bereits bestätigte Freunde und Familienkontakte bleiben in den privaten Kontaktlisten bestehen; bestehende Kontakte werden nicht gelöscht.
+- Die Sperre muss serverseitig an allen Such- und Auffindbarkeits-Endpunkten greifen; ein bloßes Verbergen in der Oberfläche reicht nicht.
+- Die Regel ist bei der späteren Implementierung mit gezielten Sicherheitstests (exakte Suche, Teilnamenssuche, alternative Endpunkte und direkte Profilauflösung) abzusichern.
+
+Die vollständige Unsichtbarkeit ist eine verbindliche Datenschutz- und Sicherheitsanforderung und hat Vorrang vor der allgemeinen Funktion der gezielten Namenssuche.
+
+**Erledigt – Produktentscheidung:** Profil-Sichtbarkeit „Für niemanden sichtbar“ schaltet auch die Auffindbarkeit vollständig ab. Bestehende bestätigte Kontakte bleiben erhalten. **Offen:** Profil-Sichtbarkeitsoptionen in der UI, serverseitige Durchsetzung und automatisierte Sicherheitstests. Keine App-Implementierung, Builds oder GitHub Actions gestartet.
