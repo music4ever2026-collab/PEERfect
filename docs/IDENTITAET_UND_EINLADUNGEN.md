@@ -194,3 +194,22 @@ Die Gruppenrechte werden zunächst mit drei verständlichen Rollen umgesetzt: Gr
 - Moderationsereignisse müssen nachvollziehbar, gruppenbezogen und datensparsam protokolliert werden. Endgültige Ausschlüsse bleiben menschliche Entscheidungen.
 
 **Status:** Produktgrundmodell festgelegt; konkrete UI und technische Architektur offen.
+
+
+## Ergänzung vom 14.12.2026 – Dateifreigaben
+
+Das verbindliche Dateifreigabe-Grundmodell ist in [docs/FREIGABEN_UND_DATEIRECHTE.md](FREIGABEN_UND_DATEIRECHTE.md) vollständig beschrieben.
+
+Kurzregeln:
+- Jeder Nutzer besitzt einen persönlichen lokalen Dateibereich. Standardmäßig bleibt alles privat.
+- Zugriff entsteht nur durch eine konkrete Personen- oder Gruppenfreigabe. Gruppenmitgliedschaft allein berechtigt nicht zum Zugriff auf persönliche Dateien.
+- Gruppenfreigaben gelten standardmäßig nur für Mitglieder, die zum Freigabezeitpunkt bereits in der Gruppe sind. Künftige Mitglieder können nur durch eine ausdrückliche Option eingeschlossen werden.
+- Ansehen und Herunterladen sind Standard; Hochladen und Löschen sind standardmäßig aus.
+- Ordnerrechte werden vererbt; individuelle Datei-/Unterordner-Ausnahmen dürfen keine übergeordneten Freigabegrenzen umgehen.
+- Fremde Freigaben können nicht weitergeteilt werden.
+- Uploads werden als neue Dateien direkt auf dem Gerät des Zielordner-Eigentümers gespeichert und überschreiben nichts automatisch.
+- Widerruf verhindert zukünftige Zugriffe, nicht den Zugriff auf bereits heruntergeladene Kopien.
+- Ausschließlich direkte verschlüsselte P2P-Dateiübertragung ohne Cloudspeicher, TURN oder Relay. Offline-Geräte führen zu pausierten Transfers.
+- Der Eigentümer autorisiert Dateioperationen; Gruppenadministratoren erhalten keine zusätzlichen persönlichen Dateirechte.
+
+**Status:** Produktgrundmodell festgelegt; technische Umsetzung und UI bleiben offen.
