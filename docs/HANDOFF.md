@@ -180,3 +180,21 @@ Diese Muster sind Referenzen, keine bereits für PEERfect eingerichtete Updatefu
 **Offen:** WebRTC-Implementierungs-/Bibliothekswahl und finale P2P-Verbindungsarchitektur; Kontakt-/Gruppenmodell und Einladungsablauf; minimale interne Geräteidentität und Wiederherstellung; konkrete UI-Ausgestaltung der Gruppenrechte und Inhaberübergabe; Android-Hintergrundbetrieb; App-Grundgerüst; TSL1-Verifier-Implementierung; Update-/Release-Pipeline. **Erledigt:** Paketname/Application ID `de.vold3mort.peerfect` festgelegt; einfacher Profilstart (Name Pflicht, Foto/weitere Angaben freiwillig), pseudonyme Nutzung und Einladungen auch durch normale Mitglieder als Produktvorgabe festgehalten. Noch keine App-Implementierung, Builds oder Actions gestartet.
 
 **Wichtig:** Dieses Dokument nach jedem größeren Arbeitsschritt aktualisieren, damit ein neuer Chat nahtlos fortsetzen kann.
+
+
+## Ergänzung vom 14.12.2026 – Gruppeninhaberschaft und Austritt (konzeptionell abgeschlossen)
+
+Die Inhaberübergabe wird wie folgt verbindlich als Produktregel festgelegt:
+
+1. Der Gruppeninhaber kann die Inhaberschaft jederzeit an ein bestehendes Gruppenmitglied übertragen. Eine Übertragung ist nicht auf bereits ernannte Administratoren beschränkt.
+2. Die ausgewählte Person muss die Übernahme ausdrücklich bestätigen. Erst nach dieser Bestätigung wird die Inhaberschaft atomar übertragen. Bis dahin bleibt der bisherige Inhaber verantwortlich; eine Ablehnung oder ausbleibende Bestätigung verändert die Gruppe nicht.
+3. Der bisherige Inhaber kann die Übergabe abbrechen oder ein anderes Mitglied auswählen. Bei einer Übertragung ohne Austritt wird er anschließend normales Mitglied; der neue Inhaber kann ihn bei Bedarf erneut zum Administrator ernennen.
+4. Beim Austritt des Inhabers führt die App durch einen klaren Übergabeablauf: Nach bestätigter Übernahme verlässt der bisherige Inhaber die Gruppe. Die Gruppe, ihre Mitglieder, Nachrichten und Einstellungen bleiben bestehen.
+5. Nimmt niemand die Inhaberschaft an, kann der bisherige Inhaber den Vorgang abbrechen und zunächst in der Gruppe bleiben oder – nach deutlicher Warnung und einer zusätzlichen Bestätigung – die Gruppe endgültig für alle löschen. Eine automatische Übertragung an ein zufällig ausgewähltes Mitglied findet nicht statt.
+6. Ist der Inhaber das letzte Mitglied, kann er die Gruppe endgültig löschen. Eine verwaiste Gruppe ohne verantwortlichen Inhaber wird dadurch vermieden.
+7. Gruppenlöschung ist eine eigene, irreversible Aktion und darf nicht mit „Gruppe verlassen“ verwechselt werden. Vor der endgültigen Löschung werden die Folgen klar angezeigt.
+8. Jede erfolgreiche Inhaberübergabe wird den Gruppenmitgliedern transparent mitgeteilt.
+
+Damit bleibt die Regel erhalten, dass jedes Mitglied die Gruppe verlassen kann. Beim Inhaber wird lediglich sichergestellt, dass die Gruppe vorher eine verantwortliche Person hat oder bewusst gelöscht wird. Die technische Umsetzung muss Übergabe und Austritt als zusammenhängenden, gegen Teilfehler abgesicherten Vorgang behandeln.
+
+**Status:** Produktentscheidung abgeschlossen; technische Umsetzung und UI bleiben offen.
