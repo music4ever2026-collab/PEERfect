@@ -219,3 +219,17 @@ Kurzregeln:
 ## Ergänzung vom 14.12.2026 – Ausschließlich der Eigentümer darf löschen
 
 Verbindliche Nutzerentscheidung: In PEERfect darf ein Empfänger unter keinen Umständen Dateien oder Ordner des Eigentümers löschen. Eine Löschfunktion oder Löschberechtigung wird Empfängern in der Freigabeoberfläche nicht angeboten und technisch nicht vorgesehen. Dies gilt ebenso für Gruppenmitglieder und Gruppenadministratoren. Nur der Eigentümer kann eigene Originaldateien und Ordner löschen oder in den Papierkorb verschieben. Ein ausdrücklich erlaubter Upload bedeutet ausschließlich das Hinzufügen neuer Dateien in den freigegebenen Upload-Ordner; vorhandene Dateien dürfen dadurch weder überschrieben noch verändert oder gelöscht werden.
+
+
+## Verbindliche Ergänzung vom 14.12.2026 – Profil unsichtbar bedeutet vollständig nicht auffindbar
+
+Der Nutzer hat die Sicherheitsregel eindeutig bestätigt: **Wenn jemand „Für niemanden sichtbar“ wählt, darf er von anderen PEERfect-Nutzern überhaupt nicht gefunden werden – auch nicht durch die exakte Eingabe seines eindeutigen Namens.** Unsichtbarkeit ist nicht nur das Verbergen von Profilfeldern, sondern eine vollständige Sperre der Auffindbarkeit.
+
+- Keine Treffer in Namenssuche, auch nicht bei exaktem Namen.
+- Keine alternative Suche oder direkte Profilauflösung, die die Unsichtbarkeit umgeht.
+- Bereits bestätigte Freunde und Familienkontakte bleiben in den privaten Kontaktlisten erhalten; bestehende Kontakte werden nicht automatisch gelöscht.
+- Neue Kontaktanfragen über Such- oder Umgehungswege sind nicht möglich.
+- Die Sperre muss technisch/serverseitig für alle Auffindbarkeits-Endpunkte gelten und darf nicht nur optisch in der App umgesetzt werden.
+- Tests müssen sicherstellen, dass auch exakte Namenssuche und alternative Endpunkte weder Profil noch Existenz des unsichtbaren Kontos offenlegen.
+
+Diese Vorgabe ist eine verbindliche Datenschutz- und Sicherheitsanforderung und hat Vorrang vor der allgemeinen Namenssuche.
