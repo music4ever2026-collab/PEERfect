@@ -146,3 +146,21 @@ Technisch notwendige Verbindungs- und Sicherheitsmetadaten können je nach spät
 4. Gerätesicherung, Gerätewechsel und Wiederherstellung planen.
 5. Signalisierungsdienst auf minimale Metadaten begrenzen.
 6. Erst danach Datenmodelle und Android-Implementierung anlegen.
+
+
+## Ergänzung vom 14.12.2026 – Verbindlicher Ablauf bei Inhaberwechsel und Austritt
+
+Die Inhaberübergabe ist nun konzeptionell festgelegt:
+
+- Der Inhaber kann die Verantwortung jederzeit an ein bestehendes Gruppenmitglied übertragen – auch an ein Mitglied, das bisher kein Administrator ist.
+- Die ausgewählte Person muss die Übernahme ausdrücklich annehmen. Erst danach wechselt die Inhaberschaft. Bis dahin bleibt der bisherige Inhaber verantwortlich.
+- Bei Ablehnung oder ausbleibender Bestätigung bleibt alles unverändert. Der Inhaber kann eine andere Person auswählen oder den Vorgang abbrechen.
+- Verlässt der Inhaber die Gruppe, wird die Übergabe zuerst abgeschlossen. Danach tritt er aus; die Gruppe und ihr Verlauf bleiben bestehen.
+- Bei einer Übertragung ohne Austritt wird der bisherige Inhaber zum normalen Mitglied. Der neue Inhaber kann ihm bei Bedarf erneut Administratorrechte geben.
+- Nimmt niemand die Verantwortung an, kann der Inhaber den Austritt abbrechen oder die Gruppe nach deutlicher Warnung und zusätzlicher Bestätigung endgültig löschen.
+- Ist der Inhaber das letzte Mitglied, kann er die Gruppe endgültig löschen.
+- Es gibt keine automatische oder zufällige Zuweisung der Inhaberschaft. Eine erfolgreiche Übergabe wird allen Gruppenmitgliedern angezeigt.
+
+Die Gruppe darf nicht ohne Inhaber zurückbleiben. Die Möglichkeit zum Austritt bleibt bestehen; beim Inhaber ist dafür eine bestätigte Übergabe oder die bewusste Löschung der Gruppe erforderlich.
+
+**Abgrenzung:** Diese Regel betrifft ausschließlich die Gruppeninhaberschaft. Sie gibt Gruppenmitgliedern keinerlei zusätzliche Rechte auf private Dateien oder persönliche Freigaben anderer Nutzer.
