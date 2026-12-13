@@ -158,8 +158,8 @@ Diese Muster sind Referenzen, keine bereits für PEERfect eingerichtete Updatefu
 - Default-Branch: `main`.
 - Initialer Commit: `129277b77aefc2e934ac7260249c3566d4ff1bd2`.
 - Branch `development` ist vorhanden und bleibt der einzige Arbeitsbranch.
-- Letzter vor dieser Handoff-Aktualisierung geprüfter Stand von `development`: `81016cd0dc5621f0fa3348be1965a47c58d464c5`.
-- Letzter vor dieser Handoff-Aktualisierung geprüfter Blob-SHA von `docs/HANDOFF.md`: `fd73fdc05bbd388c4b0b2bc21e68adb310b10bde`.
+- Vor der aktuellen Dokumentationsrunde geprüfter Stand von `development`: `b5e087723212db55453a277a43b3392bb88e9b70`.
+- Neue Dokumentation zu Kontakten, Einladungen und Gerätewiederherstellung wurde anschließend auf `development` angelegt; siehe Ergänzung am Ende dieses Handoffs.
 - Noch keine App-Dateien, keine Implementierung, keine Builds und keine Actions gestartet.
 
 ## 9. Nächste Schritte
@@ -281,3 +281,38 @@ Das vollständige Produktgrundmodell ist in [docs/FREIGABEN_UND_DATEIRECHTE.md](
 Verbindliche Klarstellung des Nutzers: **Empfänger dürfen in PEERfect niemals Dateien oder Ordner des Eigentümers löschen.** Es gibt dafür keine Schaltfläche, kein Recht und keine technische Freigabemöglichkeit – auch nicht für Gruppenmitglieder oder Administratoren. Ausschließlich der Eigentümer kann eigene Originale löschen oder in den Papierkorb verschieben. Empfänger dürfen bei ausdrücklich erteilter Upload-Berechtigung Dateien in den dafür freigegebenen Upload-Ordner senden. Die Upload-Berechtigung erlaubt ausschließlich das Hinzufügen eigener Dateien und niemals das Ändern, Überschreiben oder Entfernen vorhandener Inhalte.
 
 Das Dateifreigabemodell hat damit drei Empfängerrechte: Ansehen, Herunterladen und optional Hochladen. Löschen ist eine alleinige Eigentümerfunktion und keine Empfängerberechtigung.
+
+
+## Ergänzung vom 14.12.2026 – Kontakte, Einladungen und Gerätewiederherstellung
+
+Das neue Konzeptdokument [docs/KONTAKTE_EINLADUNGEN_GERAETE.md](KONTAKTE_EINLADUNGEN_GERAETE.md) hält den nächsten Produktbaustein fest.
+
+**Kontakte**
+- Gezielte Suche nach eindeutigem Anzeigenamen bleibt bestehen; kein öffentliches Nutzerverzeichnis.
+- Suchtreffer zeigen nur Anzeigename und optionales Profilbild.
+- Eine Freundschaft entsteht ausschließlich nach Annahme der Anfrage durch den Empfänger.
+- Die private Kontaktkategorie „Freund“ oder „Familie“ wird vom jeweiligen Nutzer selbst festgelegt.
+- Blockieren und Schutz vor doppelten Anfragen sind vorgesehen.
+
+**Einladungen**
+- Persönliche Kontakteinladung und Gruppeneinladung sind strikt getrennt.
+- Kontaktlink/QR-Code löst höchstens eine Freundschaftsanfrage aus; er stellt keine Freundschaft her.
+- Gruppeneinladung zeigt eine Vorschau und führt nach bewusstem Beitritt direkt in die Gruppe, ohne zusätzliche Annahmerunde.
+- Einladungen sind zweckgebunden, kryptografisch zufällig, zeitlich begrenzt und widerrufbar. Mehrfachverwendung einer Gruppeneinladung ist eine bewusste Option; Standardvorschlag ist einmalige Nutzung.
+- Keine Einladung öffnet automatisch private Chats oder persönliche Dateibereiche.
+
+**Geräte**
+- Jedes Gerät erhält eine eigene Geräte-ID und eigene Geräteschlüssel.
+- Empfohlener Gerätewechsel: neues Gerät zeigt kurzlebigen QR-Code; ein bereits vertrauenswürdiges Gerät scannt und bestätigt die Kopplung. Das neue Gerät erzeugt eigene Schlüssel; private Geräteschlüssel werden nicht ungeschützt kopiert.
+- Eine Übersicht „Meine Geräte“ erlaubt das Entfernen bzw. Sperren verlorener Geräte.
+- Widerruf blockiert zukünftige Sitzungen und Schlüsselverteilung. Bereits gespeicherte Inhalte können nicht zuverlässig fern gelöscht werden.
+
+**Wiederherstellung**
+- Ohne E-Mail/Telefonnummer kann eine sichere Wiederherstellung nach Verlust aller Geräte nur mit einem vorher vorbereiteten Geheimnis funktionieren.
+- Vorgesehen ist ein freiwilliges, vom Nutzer selbst aufzubewahrendes Wiederherstellungspaket. Es ist keine Pflichtangabe bei der Registrierung.
+- Ohne vertrauenswürdiges Gerät und ohne gültiges Wiederherstellungspaket ist eine sichere Wiederherstellung nicht möglich; dann muss ein neues Konto erstellt werden. Keine Support-Hintertür und kein unsicherer Reset über den Anzeigenamen.
+- Konkrete Kryptobibliotheken, Schlüsselableitung und Wiederherstellungsformat benötigen vor Implementierung ein Sicherheitsreview.
+
+**Status:** Produktabläufe als Entwurf dokumentiert; noch nicht abschließend freigegeben sind Tokenlaufzeiten/Mehrfachverwendung, Wiederherstellungsformat, kryptografische Details, Missbrauchsschutz der Namenssuche und E2EE-Schlüsselwechsel beim Gerätewiderruf. Keine App-Implementierung, Builds oder GitHub Actions gestartet.
+
+**Nächste Schritte:** Konzept gemeinsam finalisieren; danach Token-/Geräte-/Wiederherstellungs-Datenmodell und Sicherheitsarchitektur ausarbeiten. Erst anschließend Implementierung planen.
