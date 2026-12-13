@@ -142,3 +142,18 @@ Die Wiederherstellung ist freiwillig und keine zusätzliche Pflichtangabe bei de
 7. Sicherheitsreview und Wiederherstellungstests mit Verlust-/Angriffsszenarien durchführen.
 
 **Status:** Produktabläufe als Entwurf ausgearbeitet. Bereits bestätigte Vorgaben (eindeutiger Pflichtname, pseudonyme Profile, gezielte Namenssuche, Annahme/Ablehnung von Freundschaftsanfragen, private Kontaktkategorien, Einladungen durch normale Mitglieder und direkter Gruppenbeitritt nach bewusster Einladung/Beitritt) bleiben unverändert. Technische Kryptografie, Token-Details und endgültige Wiederherstellungs-UX sind noch nicht implementiert oder abschließend freigegeben.
+
+
+## Verbindliche Ergänzung vom 14.12.2026 – vollständige Unsichtbarkeit und Suchsperre
+
+Der Nutzer hat ausdrücklich festgelegt: **„Unsichtbar ist unsichtbar.“** Die Profil-Sichtbarkeit **„Für niemanden sichtbar“** ist eine maßgebliche Datenschutz- und Sicherheitsregel und darf nicht durch andere Such- oder Einladungswege umgangen werden.
+
+- Das Konto erscheint für andere Nutzer nicht in der Namenssuche – auch nicht bei Eingabe des vollständigen, eindeutigen PEERfect-Anzeigenamens.
+- Es darf über keine alternative Suchvariante, Kontaktfindung oder öffentliche Profilansicht neu auffindbar sein.
+- Es werden keine neuen Freundschaftsanfragen über die Suche ermöglicht.
+- Bereits bestätigte Kontakte bleiben in den jeweiligen privaten Kontaktlisten erhalten. Die Unsichtbarkeit löscht keine bestehenden Freundschaften.
+- Gruppen- und Einladungsfunktionen dürfen die Suchsperre nicht als Hintertür umgehen. Bestehende Mitgliedschaften bleiben von der Suchsperre unberührt; neue Kontaktaufnahme darf nicht über eine alternative Auffindbarkeit erzwungen werden.
+- Die Einstellung muss serverseitig bei jeder Suchanfrage und jedem Auffindbarkeits-Endpunkt verbindlich durchgesetzt werden, nicht nur durch Ausblenden in der Oberfläche.
+- Die Implementierung muss Tests für exakte Namenssuche, Teilnamenssuche, alternative Suchwege und direkte Profilauflösung enthalten. Ein nicht sichtbares Konto darf keine Treffer- oder Existenzinformationen preisgeben.
+
+Diese Regel hat Vorrang vor der allgemeinen Funktion der gezielten Namenssuche. Technische Ausnahmen oder ein versteckter Suchzugang sind nicht vorgesehen.
