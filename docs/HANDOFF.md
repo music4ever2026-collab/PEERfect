@@ -31,7 +31,9 @@ Geplant:
 - Nutzer können andere Nutzer gezielt über die Namenssuche finden und Freundschaftsanfragen senden. Es gibt kein frei durchsuchbares/browsbares Gesamtverzeichnis.
 - Namen sind innerhalb von PEERfect eindeutig; ein bereits vergebener Name kann bei der Registrierung nicht erneut verwendet werden.
 - Empfangende Nutzer können Anfragen annehmen oder ablehnen. Bei Annahme wird der Kontakt in der eigenen Kontaktliste als „Freund“ oder „Familie“ kategorisiert.
+- Jeder Nutzer darf Gruppen erstellen. Der Ersteller legt die Gruppenrechte fest und entscheidet, welche Mitglieder welche Aktionen ausführen dürfen.
 - Gruppen können ebenfalls gesucht und gefunden werden, wenn sie auf „Öffentlich“ stehen. Gruppen mit Einstellung „Privat“ erscheinen nicht in der Suche.
+- Wer einer Gruppe hinzugefügt/eingeladen wird oder einer öffentlichen Gruppe beitritt, wird unmittelbar Mitglied; es ist keine zusätzliche Annahme erforderlich. Mitglieder können die Gruppe jederzeit selbstständig verlassen.
 - Ende-zu-Ende-verschlüsselte Nachrichten.
 - Interne technische Nutzer-/Gerätekennungen und kryptografische Gerätebindung, ohne dass Nutzer Schlüssel oder Identitätsdaten eingeben müssen.
 
@@ -162,7 +164,7 @@ Diese Muster sind Referenzen, keine bereits für PEERfect eingerichtete Updatefu
 
 ## 9. Nächste Schritte
 
-1. Kontakt- und Gruppenmodell einschließlich Namenssuche, Freundschaftsanfragen, Kontaktkategorien sowie öffentlicher/privater Gruppensuche weiter ausarbeiten.
+1. Gruppenrechte und Rollen des Erstellers weiter spezifizieren (wer darf schreiben, Mitglieder hinzufügen/entfernen, Gruppeninfos ändern usw.).
 2. WebRTC/RTCDataChannel als bevorzugte Option gegen Android-Bibliotheksreife, reine Direktverbindung (STUN, TURN aus) und Gerätekompatibilität prüfen; noch keine endgültige Festlegung.
 3. Android-Hintergrundbetrieb anhand der aktuellen Foreground-Service- und User-Initiated-Data-Transfer-Regeln konkret planen.
 3. Rechte-/Freigabemodell für Ordner und Dateien präzisieren (Vererbung, individuelle Ausnahmen, Widerruf und Löschverhalten).
@@ -173,7 +175,7 @@ Diese Muster sind Referenzen, keine bereits für PEERfect eingerichtete Updatefu
 
 ## 10. Arbeitsstand dieses Handoffs
 
-**Erledigt:** Repository geprüft; `development` angelegt; PEERfect-Konzept und feste P2P-Entscheidung dokumentiert; einfacher Einstieg mit eindeutigem Pflichtnamen, freiwilligem Foto/Profil und pseudonymer Nutzung bestätigt; gezielte Namenssuche mit Freundschaftsanfragen und Annahme/Ablehnung bestätigt; Kontaktkategorie „Freund“/„Familie“ bei Annahme bestätigt; öffentliche/private Gruppensichtbarkeit und Gruppensuche bestätigt; vier APK-Signierungs-Secrets in den Referenzprojekten verifiziert und vom Nutzer in PEERfect eingetragen; TSL1-Public-Key direkt aus Licence Studio erhalten, vom Nutzer bestätigt und Fingerprint unabhängig gegengeprüft; APK- und TSL1-Schlüssel klar voneinander abgegrenzt.
+**Erledigt:** Repository geprüft; `development` angelegt; PEERfect-Konzept und feste P2P-Entscheidung dokumentiert; einfacher Einstieg mit eindeutigem Pflichtnamen, freiwilligem Foto/Profil und pseudonymer Nutzung bestätigt; gezielte Namenssuche mit Freundschaftsanfragen und Annahme/Ablehnung bestätigt; Kontaktkategorie „Freund“/„Familie“ bei Annahme bestätigt; öffentliche/private Gruppensichtbarkeit und Gruppensuche bestätigt; jeder darf Gruppen erstellen, der Ersteller legt Rechte fest, Gruppenbeitritt nach Hinzufügen/Einladung bzw. öffentlicher Suche erfolgt direkt und Mitglieder können jederzeit selbst austreten; vier APK-Signierungs-Secrets in den Referenzprojekten verifiziert und vom Nutzer in PEERfect eingetragen; TSL1-Public-Key direkt aus Licence Studio erhalten, vom Nutzer bestätigt und Fingerprint unabhängig gegengeprüft; APK- und TSL1-Schlüssel klar voneinander abgegrenzt.
 
 **Offen:** WebRTC-Implementierungs-/Bibliothekswahl und finale P2P-Verbindungsarchitektur; Kontakt-/Gruppenmodell und Einladungsablauf; minimale interne Geräteidentität und Wiederherstellung; Berechtigungen; Android-Hintergrundbetrieb; App-Grundgerüst; TSL1-Verifier-Implementierung; Update-/Release-Pipeline. **Erledigt:** Paketname/Application ID `de.vold3mort.peerfect` festgelegt; einfacher Profilstart (Name Pflicht, Foto/weitere Angaben freiwillig), pseudonyme Nutzung und Einladungen auch durch normale Mitglieder als Produktvorgabe festgehalten. Noch keine App-Implementierung, Builds oder Actions gestartet.
 
