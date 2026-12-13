@@ -157,3 +157,24 @@ Der Nutzer hat ausdrücklich festgelegt: **„Unsichtbar ist unsichtbar.“** Di
 - Die Implementierung muss Tests für exakte Namenssuche, Teilnamenssuche, alternative Suchwege und direkte Profilauflösung enthalten. Ein nicht sichtbares Konto darf keine Treffer- oder Existenzinformationen preisgeben.
 
 Diese Regel hat Vorrang vor der allgemeinen Funktion der gezielten Namenssuche. Technische Ausnahmen oder ein versteckter Suchzugang sind nicht vorgesehen.
+
+
+## Verbindliche Ergänzung vom 14.12.2026 – persönliche Einladungslinks und QR-Codes ohne zentrale Vermittlung
+
+Die bisherige Planung mit gezielter Namenssuche, zentraler Kontozuordnung und Signalisierungsdienst wird durch das dezentrale App-zu-App-Zielbild ersetzt.
+
+- Es gibt keine globale PEERfect-Namenssuche und kein öffentliches Nutzerverzeichnis.
+- Jeder Nutzer kann einen persönlichen Sichtbarkeits-/Kontakteinladungslink erzeugen und über einen selbst gewählten Weg teilen (z. B. E-Mail oder Messenger).
+- Derselbe Einladungsinhalt kann alternativ als QR-Code angezeigt und direkt gescannt werden.
+- Link und QR-Code sind zwei Darstellungen derselben Einladung.
+- Das Öffnen oder Weiterleiten des Links/QR-Codes erzeugt niemals automatisch eine Freundschaft. Der Empfänger erhält höchstens eine Kontaktanfrage und muss sie ausdrücklich annehmen oder ablehnen.
+- Auch ein weitergeleiteter Link darf keine automatische Aufnahme auslösen. Der Empfänger behält die Entscheidungshoheit.
+- Einladungen sollen vom Ersteller widerrufen und bei Bedarf neu erzeugt werden können. Ablaufzeit, Tokenformat und Wiederverwendung sind noch zu spezifizieren.
+- Die Einladung darf keine privaten Chats, Dateien oder Gruppenberechtigungen öffnen.
+- „Für niemanden sichtbar“ bleibt eine strikte Sperre allgemeiner Auffindbarkeit. Wie eine Person trotz dieser Einstellung einen einzelnen, bewusst freigegebenen Einladungstoken bereitstellen kann, muss technisch und begrifflich getrennt spezifiziert werden.
+
+**Keine zentrale Vermittlung:** Kontaktanfragen, Annahme/Ablehnung und anschließende Kommunikation müssen direkt zwischen den Apps ausgetauscht werden. Kein PEERfect-Server, keine zentrale Signalisierung, kein Relay und kein Zwischenspeicher. Wenn das Zielgerät nicht direkt erreichbar ist, bleibt die Anfrage ausstehend bzw. kann nicht zugestellt werden; eine Zustellung über einen Drittserver ist ausgeschlossen.
+
+**Technisch offen:** Ein geteilter Link kann statisch Kontaktinformationen bzw. einen Einladungstoken enthalten, aber eine direkte App-zu-App-Verbindung benötigt zusätzlich einen Weg zum Austausch aktueller Netzwerkparameter und kryptografischer Handshakes. Zu prüfen sind manuelle bzw. QR-basierte Verbindungsdaten, lokale Netzwerkverfahren und direkte Internetverbindungen ohne Vermittlungsdienst. Es darf keine technische Funktion als garantiert dargestellt werden, bevor sie auf Android praktisch nachgewiesen wurde.
+
+**Status:** Produktentscheidung für Link/QR und ausdrückliche Empfängerbestätigung abgeschlossen; rein dezentrale Zustellung, Token- und Verbindungsprotokoll noch offen.
