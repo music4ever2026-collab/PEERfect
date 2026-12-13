@@ -76,16 +76,20 @@ Keine Pflicht-Familiengründung, kein Ausfüllen eines persönlichen Profils und
 
 Einladungen sollen leicht teilbar sein, zum Beispiel über QR-Code oder einen sicheren Einladungslink. Sie bleiben zusätzlich zum neuen Such-/Freundschaftsmodell als einfacher Weg für direkte Kontakte oder Gruppeneinladungen möglich.
 
-**Gruppensichtbarkeit:**
+**Gruppensichtbarkeit und Rechte – einfaches Bedienkonzept:**
 - Jeder PEERfect-Nutzer darf eine Gruppe erstellen; es gibt keine Beschränkung auf zentrale oder Familienadministratoren.
-- Der Ersteller legt die Rechteverteilung fest und entscheidet, welche Mitglieder welche Aktionen ausführen dürfen. Die konkreten Rechte und Rollen werden noch einzeln festgelegt.
-- Jede Gruppe erhält eine Einstellung „Öffentlich“ oder „Privat“.
-- Öffentliche Gruppen können über die Gruppensuche gefunden werden.
-- Private Gruppen erscheinen nicht in Suchergebnissen und sind nur über eine direkte Einladung bzw. einen privaten Beitrittsweg erreichbar.
-- Wird jemand zu einer Gruppe hinzugefügt/eingeladen oder tritt einer öffentlichen Gruppe bei, wird die Person unmittelbar Mitglied; eine zusätzliche Beitrittsannahme ist nicht erforderlich.
-- Jedes Mitglied kann die Gruppe jederzeit selbstständig verlassen.
+- Der Ersteller ist zunächst Gruppeninhaber und kann bei Bedarf weitere Administratoren bestimmen.
+- Gruppen haben die Sichtbarkeit „Öffentlich“ oder „Privat“. Öffentliche Gruppen sind über die Suche auffindbar; private Gruppen nicht.
+- Wird ein Nutzer zu einer Gruppe hinzugefügt/eingeladen oder tritt er einer öffentlichen Gruppe bei, wird er direkt Mitglied. Es gibt keine zusätzliche Anfrage- oder Bestätigungsrunde. Jedes Mitglied kann die Gruppe jederzeit selbstständig verlassen.
+- Der Ersteller entscheidet über Gruppenrechte. Die Bedienung soll mit verständlichen Bezeichnungen und einfachen Schaltern statt technischen Berechtigungsbegriffen erfolgen.
+- **Vorgeschlagenes Standardmodell:** Mitglieder können Gruppeninhalte ansehen und Nachrichten senden. Gruppeninhaber und ausdrücklich ernannte Administratoren dürfen Gruppeninformationen bearbeiten und Mitglieder entfernen.
+- Das Recht, weitere Mitglieder einzuladen, kann der Ersteller zusätzlich für alle Mitglieder freischalten oder auf Administratoren begrenzen.
+- Der Ersteller kann weitere Administratoren ernennen. Die Rechte sollen sich auf wenige leicht verständliche Optionen beschränken, statt eine komplizierte Einzelberechtigungsmatrix zu verlangen.
+- Nur der Gruppeninhaber darf die Gruppe endgültig löschen oder die Inhaberschaft übertragen. Verlässt der Inhaber die Gruppe, muss die Inhaberschaft vorher übertragen oder ein klarer Übergabeablauf angeboten werden.
+- Jedes Mitglied darf unabhängig von Gruppenregeln jederzeit selbst austreten. Diese Möglichkeit kann nicht durch den Ersteller deaktiviert werden.
 - Die konkrete Vorschau öffentlicher Gruppen (z. B. Name, Bild, Beschreibung) wird noch festgelegt.
 - Die Auffindbarkeit einer Gruppe darf keine Einsicht in private Chats, Dateien oder nicht freigegebene Mitgliederinformationen ermöglichen.
+- Rechte für Datei- und Ordnerfreigaben bleiben zusätzlich durch die jeweiligen Dateieigentümer kontrolliert; Gruppenmitgliedschaft allein öffnet keine persönlichen Dateibereiche.
 
 Sicherheitsanforderungen:
 - Einladung enthält einen kryptografisch zufälligen, ausreichend starken Token.
@@ -117,7 +121,7 @@ Technisch notwendige Verbindungs- und Sicherheitsmetadaten können je nach spät
 1. Wie können Nutzer neue Geräte hinzufügen oder nach Verlust wieder Zugang erhalten, ohne persönliche Pflichtdaten zu verlangen?
 2. Welche Regeln gelten für Namenssuche (Teilstrings, exakte Treffer, Missbrauchsschutz und Namenswechsel)?
 3. Welche Informationen zeigt ein Nutzer-Suchergebnis vor Annahme einer Freundschaftsanfrage?
-4. Welche konkreten Gruppenrechte kann der Ersteller pro Mitglied bzw. Rolle vergeben (Nachrichten schreiben, Mitglieder einladen/entfernen, Gruppeninfos bearbeiten, weitere Administratoren bestimmen usw.)?
+4. Das einfache Gruppenrechte-UI und die Inhaberübergabe bei Austritt konzeptionell abschließen und mit dem Chat- und Dateifreigabemodell abgleichen.
 5. Welche Informationen zeigt die Suche zu öffentlichen Gruppen?
 6. Wie sehen Einladungslink, QR-Code, Ablaufzeit und Widerruf konkret aus?
 7. Welche minimalen Metadaten benötigt der Signalisierungsdienst?
