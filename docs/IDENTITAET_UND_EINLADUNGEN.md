@@ -1,6 +1,6 @@
 # PEERfect – Einfaches Profil, Einladungen und technisches Gerätevertrauen
 
-**Stand:** 13.12.2026  
+**Stand:** 14.12.2026  
 **Status:** Produktvorgaben teilweise bestätigt; technische Umsetzung noch offen  
 **Arbeitsbranch:** `development`  
 **Android Application ID:** `de.vold3mort.peerfect`
@@ -148,19 +148,19 @@ Technisch notwendige Verbindungs- und Sicherheitsmetadaten können je nach spät
 6. Erst danach Datenmodelle und Android-Implementierung anlegen.
 
 
-## Ergänzung vom 14.12.2026 – Verbindlicher Ablauf bei Inhaberwechsel und Austritt
 
-Die Inhaberübergabe ist nun konzeptionell festgelegt:
+## Ergänzung vom 14.12.2026 – Automatische Nachfolge bei Austritt des Gruppeninhabers
 
-- Der Inhaber kann die Verantwortung jederzeit an ein bestehendes Gruppenmitglied übertragen – auch an ein Mitglied, das bisher kein Administrator ist.
-- Die ausgewählte Person muss die Übernahme ausdrücklich annehmen. Erst danach wechselt die Inhaberschaft. Bis dahin bleibt der bisherige Inhaber verantwortlich.
-- Bei Ablehnung oder ausbleibender Bestätigung bleibt alles unverändert. Der Inhaber kann eine andere Person auswählen oder den Vorgang abbrechen.
-- Verlässt der Inhaber die Gruppe, wird die Übergabe zuerst abgeschlossen. Danach tritt er aus; die Gruppe und ihr Verlauf bleiben bestehen.
-- Bei einer Übertragung ohne Austritt wird der bisherige Inhaber zum normalen Mitglied. Der neue Inhaber kann ihm bei Bedarf erneut Administratorrechte geben.
-- Nimmt niemand die Verantwortung an, kann der Inhaber den Austritt abbrechen oder die Gruppe nach deutlicher Warnung und zusätzlicher Bestätigung endgültig löschen.
-- Ist der Inhaber das letzte Mitglied, kann er die Gruppe endgültig löschen.
-- Es gibt keine automatische oder zufällige Zuweisung der Inhaberschaft. Eine erfolgreiche Übergabe wird allen Gruppenmitgliedern angezeigt.
+Beim Austritt des Gruppeninhabers gilt folgende vereinfachte Nachfolgeregel:
 
-Die Gruppe darf nicht ohne Inhaber zurückbleiben. Die Möglichkeit zum Austritt bleibt bestehen; beim Inhaber ist dafür eine bestätigte Übergabe oder die bewusste Löschung der Gruppe erforderlich.
+- Automatisch neuer Gruppeninhaber wird der dienstälteste noch aktive Administrator, also der verbleibende Administrator, der am längsten ununterbrochen Administrator dieser Gruppe ist.
+- Die automatische Übergabe wird allen Gruppenmitgliedern transparent angezeigt. Gruppe, Mitglieder, Nachrichten und Einstellungen bleiben erhalten.
+- Möchte der ausgewählte Administrator die Verantwortung nicht übernehmen, kann er die Inhaberschaft an einen anderen bestehenden Administrator übertragen.
+- Gibt es keinen weiteren Administrator, wird ein verbleibendes Gruppenmitglied gefragt, ob es die Inhaberschaft übernehmen möchte. Die Nachfolge muss geklärt sein, bevor der bisherige Inhaber seine Mitgliedschaft beendet.
+- Der bisherige Inhaber verlässt die Gruppe erst mit erfolgreicher Nachfolge. Seine Inhaberrechte enden mit dem Austritt.
+- Die Gruppe wird nicht automatisch aufgelöst, nur weil der bisherige Inhaber geht. Erst wenn das letzte Mitglied die Gruppe verlässt, wird sie aufgelöst.
+- Die Nachfolgeregel betrifft ausschließlich die Gruppeninhaberschaft. Persönliche Datei- und Ordnerfreigaben bleiben davon unberührt.
 
-**Abgrenzung:** Diese Regel betrifft ausschließlich die Gruppeninhaberschaft. Sie gibt Gruppenmitgliedern keinerlei zusätzliche Rechte auf private Dateien oder persönliche Freigaben anderer Nutzer.
+Jedes Mitglied behält das Recht, die Gruppe selbstständig zu verlassen. Die automatische Nachfolge stellt sicher, dass eine Gruppe nicht versehentlich ohne verantwortlichen Inhaber zurückbleibt.
+
+**Status:** Produktentscheidung abgeschlossen; technische Umsetzung und UI bleiben offen.
