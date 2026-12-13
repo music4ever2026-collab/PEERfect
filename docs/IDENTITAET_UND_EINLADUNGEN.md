@@ -15,12 +15,25 @@ PEERfect soll ein unkomplizierter Messenger für Familie und Freunde sein. Die N
 - Profilfoto ist freiwillig.
 - Weitere Profilangaben sind freiwillig.
 - Keine Pflichtangabe von Telefonnummer, E-Mail-Adresse, Geburtsdatum, Anschrift oder Klarnamen.
-- Keine öffentliche Benutzer- oder Familiensuche.
-- Kontakte kommen über Einladungen in PEERfect.
+- Gezielte Suche nach Nutzern anhand ihres eindeutigen Namens ist möglich; es gibt aber kein frei browsbares Gesamtverzeichnis aller Nutzer.
+- Nutzer können Freundschaftsanfragen senden; der Empfänger nimmt an oder lehnt ab.
+- Bei Annahme ordnet der Empfänger den Kontakt in seiner eigenen Kontaktliste als „Freund“ oder „Familie“ ein.
+- Gruppen können über die Suche gefunden werden, sofern sie öffentlich sind. Private Gruppen erscheinen nicht in Suchergebnissen.
 
 Die Anmeldung soll anonym bzw. pseudonym möglich sein. Andere Nutzer müssen keine privaten Kontaktdaten erfahren. Ein Anzeigename ist keine verifizierte bürgerliche Identität.
 
-## 2. Familie und Freunde – kein starrer Familienkreis
+## 2. Namenssuche, Freundschaften und Kontaktkategorien
+
+- Jeder Anzeigename muss innerhalb von PEERfect eindeutig sein.
+- Ist ein Name bereits vergeben, muss bei der Registrierung ein anderer Name gewählt werden.
+- Nutzer können gezielt nach Namen suchen. Es gibt keine allgemeine Mitgliederliste zum Durchstöbern.
+- Aus einem Suchtreffer kann eine Freundschaftsanfrage gesendet werden.
+- Der Empfänger kann die Anfrage annehmen oder ablehnen.
+- Bei Annahme wird der Kontakt aufgenommen; der Empfänger ordnet ihn in seiner eigenen Kontaktliste als „Freund“ oder „Familie“ ein.
+- Diese Kategorie ist privat und individuell pro Nutzer. Dieselbe Person kann bei verschiedenen Nutzern unterschiedlich kategorisiert sein.
+- Suchergebnisse sollen nur die für das Finden und Zuordnen notwendigen Profilinformationen zeigen. Profilfoto bleibt optional.
+
+## 3. Familie und Freunde – kein starrer Familienkreis
 
 PEERfect ist nicht auf einen geschlossenen Familienverbund beschränkt. Einladungen dürfen auch über den engeren Familienkreis hinausgehen.
 
@@ -35,7 +48,7 @@ Produktvorgabe:
 
 Die genaue UX – persönlicher Kontakt, Gruppenbeitritt oder beides – wird in der Chat- und Gruppenplanung konkretisiert.
 
-## 3. Unsichtbare technische Identität – keine Hürde für Nutzer
+## 4. Unsichtbare technische Identität – keine Hürde für Nutzer
 
 Auch wenn Nutzer keine persönlichen Daten angeben müssen, benötigt die App intern technische Kennungen und kryptografische Schlüssel, um Geräte sicher zuzuordnen und unberechtigte Verbindungen abzuwehren.
 
@@ -50,7 +63,7 @@ Diese Technik soll im Hintergrund bleiben:
 
 Diese internen Kennungen sind keine Pflicht-Profilfelder und machen aus dem Nutzer keine öffentlich identifizierbare Person.
 
-## 4. Einfacher Erststart – bestätigter Produktwunsch
+## 5. Einfacher Erststart – bestätigter Produktwunsch
 
 1. PEERfect installieren und öffnen.
 2. Einen Anzeigenamen eingeben (Pflicht).
@@ -59,9 +72,16 @@ Diese internen Kennungen sind keine Pflicht-Profilfelder und machen aus dem Nutz
 
 Keine Pflicht-Familiengründung, kein Ausfüllen eines persönlichen Profils und keine Verifikation über Telefonnummer oder E-Mail-Adresse.
 
-## 5. Einladungen – Zielbild
+## 6. Gruppen und Einladungen – Zielbild
 
-Einladungen sollen leicht teilbar sein, zum Beispiel über QR-Code oder einen sicheren Einladungslink.
+Einladungen sollen leicht teilbar sein, zum Beispiel über QR-Code oder einen sicheren Einladungslink. Sie bleiben zusätzlich zum neuen Such-/Freundschaftsmodell als einfacher Weg für direkte Kontakte oder Gruppeneinladungen möglich.
+
+**Gruppensichtbarkeit:**
+- Jede Gruppe erhält eine Einstellung „Öffentlich“ oder „Privat“.
+- Öffentliche Gruppen können über die Gruppensuche gefunden werden.
+- Private Gruppen erscheinen nicht in Suchergebnissen und sind nur über eine direkte Einladung bzw. einen privaten Beitrittsweg erreichbar.
+- Die konkrete Vorschau öffentlicher Gruppen (z. B. Name, Bild, Beschreibung) sowie die Frage, ob ein Beitritt sofort oder nach Bestätigung erfolgt, sind noch festzulegen.
+- Die Auffindbarkeit einer Gruppe darf keine Einsicht in private Chats, Dateien oder nicht freigegebene Mitgliederinformationen ermöglichen.
 
 Sicherheitsanforderungen:
 - Einladung enthält einen kryptografisch zufälligen, ausreichend starken Token.
@@ -73,7 +93,7 @@ Sicherheitsanforderungen:
 - Einladungen dürfen keine bestehenden privaten Chats, Dateien oder Freigaben offenlegen.
 - Keine öffentliche Suche nach Nutzern anhand von Namen.
 
-## 6. Geräte und Verlust
+## 7. Geräte und Verlust
 
 - Jedes Gerät erhält eine eigene interne Geräte-ID und eigene Geräteschlüssel.
 - Ein Gerätewechsel darf nicht dazu führen, dass ein privater Schlüssel ungeschützt kopiert wird.
@@ -82,31 +102,34 @@ Sicherheitsanforderungen:
 - Wiederherstellung und Hinzufügen eines weiteren Geräts müssen möglichst einfach sein, dürfen aber keine kryptografische Hintertür schaffen.
 - Bereits heruntergeladene oder gespeicherte Inhalte können nicht zuverlässig fern gelöscht werden.
 
-## 7. Privatsphäre und Grenzen der Anonymität
+## 8. Privatsphäre und Grenzen der Anonymität
 
 PEERfect soll gegenüber anderen Nutzern pseudonyme Nutzung ermöglichen: Nickname statt Klarname, keine Pflicht-Kontaktdaten und kein öffentliches Verzeichnis.
 
 Technisch notwendige Verbindungs- und Sicherheitsmetadaten können je nach späterem Serverdesign dennoch anfallen. Vor der Implementierung muss transparent festgelegt werden, welche minimalen Daten ein Signalisierungsdienst verarbeitet und wie lange sie gespeichert werden. Daher keine pauschale Behauptung vollständiger Anonymität gegenüber dem Betreiber oder der Netzwerkinfrastruktur.
 
-## 8. Noch offene technische Entscheidungen
+## 9. Noch offene technische Entscheidungen
 
 1. Wie können Nutzer neue Geräte hinzufügen oder nach Verlust wieder Zugang erhalten, ohne persönliche Pflichtdaten zu verlangen?
-2. Wie sehen Einladungslink, QR-Code, Ablaufzeit und Widerruf konkret aus?
-3. Wird ein Kontakt nach Einladung zunächst als Einzelkontakt angelegt, oder kann die Einladung direkt in eine Gruppe führen?
-4. Welche Informationen sieht der Einladende vor und nach Annahme der Einladung?
-5. Welche minimalen Metadaten benötigt der Signalisierungsdienst?
+2. Welche Regeln gelten für Namenssuche (Teilstrings, exakte Treffer, Missbrauchsschutz und Namenswechsel)?
+3. Welche Informationen zeigt ein Nutzer-Suchergebnis vor Annahme einer Freundschaftsanfrage?
+4. Können öffentliche Gruppen sofort beigetreten werden oder ist eine Bestätigung durch Admins/Moderatoren erforderlich?
+5. Welche Informationen zeigt die Suche zu öffentlichen Gruppen; welche Rollen und Moderationsrechte gibt es?
+6. Wie sehen Einladungslink, QR-Code, Ablaufzeit und Widerruf konkret aus?
+7. Welche minimalen Metadaten benötigt der Signalisierungsdienst?
 
-## 9. Nicht-Ziele
+## 10. Nicht-Ziele
 
 - Keine Pflicht-Klarnamen.
 - Keine Pflicht-Telefonnummer oder E-Mail-Adresse.
 - Kein Pflicht-Profilfoto.
-- Keine öffentliche Benutzer- oder Familiensuche.
+- Kein frei browsbares Gesamtverzeichnis aller Nutzer (gezielte Namenssuche ist ausdrücklich vorgesehen).
+- Private Gruppen dürfen nicht über die Suche auffindbar sein.
 - Kein zentraler Familienverwalter als zwingende Hürde für jede Einladung.
 - Keine Offenlegung privater Chats oder Dateien allein durch Annahme einer Einladung.
 - Keine Behauptung vollständiger Anonymität gegenüber technischer Infrastruktur.
 
-## 10. Nächste Umsetzungsschritte nach Architekturfreigabe
+## 11. Nächste Umsetzungsschritte nach Architekturfreigabe
 
 1. Kontakt- und Gruppenmodell einschließlich Einladungen ausarbeiten.
 2. Minimal erforderliche interne Nutzer-/Gerätekennungen definieren.
