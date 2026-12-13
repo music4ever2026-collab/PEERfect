@@ -331,3 +331,50 @@ Der Nutzer hat die Profil-Sichtbarkeit **„Für niemanden sichtbar“** ausdrü
 Die vollständige Unsichtbarkeit ist eine verbindliche Datenschutz- und Sicherheitsanforderung und hat Vorrang vor der allgemeinen Funktion der gezielten Namenssuche.
 
 **Erledigt – Produktentscheidung:** Profil-Sichtbarkeit „Für niemanden sichtbar“ schaltet auch die Auffindbarkeit vollständig ab. Bestehende bestätigte Kontakte bleiben erhalten. **Offen:** Profil-Sichtbarkeitsoptionen in der UI, serverseitige Durchsetzung und automatisierte Sicherheitstests. Keine App-Implementierung, Builds oder GitHub Actions gestartet.
+
+
+## Verbindliche Architekturänderung vom 14.12.2026 – vollständig dezentrale App-zu-App-Kommunikation
+
+Der Nutzer hat die bisherige Planung eines zentralen PEERfect-Signalisierungs-/Vermittlungsdienstes ausdrücklich verworfen. **PEERfect soll ausschließlich direkt von App zu App kommunizieren.** Es wird keine eigene zentrale PEERfect-Infrastruktur betrieben.
+
+Diese Entscheidung hat Vorrang vor allen älteren Abschnitten dieses Handoffs, die Namenssuche, zentrale Kontaktvermittlung, serverseitige Einladungsprüfung oder einen Signalisierungsdienst vorsehen.
+
+### Verbindliche Leitplanken
+- Keine zentrale PEERfect-Kontakt- oder Namensdatenbank und keine globale Namenssuche.
+- Kein PEERfect-Server für Signalisierung, Kontoauflösung, Kontaktvermittlung oder Gruppenverzeichnis.
+- Kein TURN, kein Relay, kein Cloudspeicher und kein automatischer Verbindungs-Fallback über Drittserver.
+- Nachrichten, Dateien, Kontaktanfragen und Gruppenkommunikation sollen direkt zwischen den beteiligten Apps/Geräten übertragen werden.
+- Ist keine direkte Verbindung möglich, bleibt die Kommunikation ausstehend bzw. der Transfer pausiert. Die App erklärt das Problem und bietet eine lokale Verbindungsdiagnose mit verständlichen Lösungsvorschlägen. Sie weicht nicht auf einen Server oder Relay aus.
+- Die technische Machbarkeit und das konkrete Protokoll müssen noch geprüft werden. Insbesondere können NAT, Firewalls, wechselnde IP-Adressen und nicht erreichbare Geräte direkte Verbindungen verhindern. Eine Zustellung bei offline befindlichen Geräten wird ohne Zwischenspeicher nicht versprochen.
+
+### Kontakteinladung: Link und QR-Code
+- Jeder Nutzer kann einen persönlichen Sichtbarkeits-/Kontakteinladungslink erzeugen und über einen selbst gewählten Kanal weitergeben, z. B. E-Mail oder Messenger.
+- Als zweite Möglichkeit kann derselbe Einladungsinhalt als QR-Code angezeigt und direkt gescannt werden.
+- Link und QR-Code sind zwei Darstellungen derselben persönlichen Einladung.
+- Wer den Link/QR-Code erhält, kann höchstens eine Kontaktanfrage stellen. **Der Link allein erzeugt niemals eine Freundschaft.** Der Empfänger muss jede Anfrage ausdrücklich annehmen oder ablehnen.
+- Ein weitergeleiteter Link kann von Dritten verwendet werden; deshalb bleibt die Annahme durch den Empfänger zwingend.
+- Der Ersteller soll einen Link widerrufen und einen neuen erzeugen können. Ablaufzeit und Wiederverwendung sind noch festzulegen.
+- Einladungslink/QR darf die Einstellung „Für niemanden sichtbar“ nicht umgehen. Die konkrete Regel, wie ein Nutzer trotz vollständiger Unsichtbarkeit freiwillig einen persönlichen Einladungslink bereitstellen kann, muss vor Implementierung präzisiert werden: aktive, bewusste Freigabe eines Einladungstokens ist von allgemeiner Auffindbarkeit strikt zu trennen.
+
+### Verbindungsdiagnose
+- Die App soll erkennen bzw. eingrenzen, ob eine direkte Verbindung an lokaler Netzwerksituation, NAT, Firewall, VPN oder fehlender Erreichbarkeit scheitert, soweit dies technisch zuverlässig möglich ist.
+- Die Diagnose erklärt das Ergebnis in einfacher Sprache und bietet passende Schritte an (z. B. anderes Netzwerk testen, WLAN/Mobilfunk wechseln, VPN-Einfluss prüfen).
+- Die Diagnose darf keine Verbindung über PEERfect- oder fremde Relay-/Vermittlungsdienste herstellen.
+- VPN-Unterstützung ist derzeit nur ein theoretischer Testfall und kein eigener Entwicklungsumfang.
+
+### Folgen für ältere Produktideen
+- Die frühere gezielte Namenssuche ist verworfen; Kontaktaufnahme erfolgt über bewusst geteilte persönliche Links oder QR-Codes.
+- Eine globale Suche nach öffentlichen Gruppen ist ohne zentrale Verzeichnisinfrastruktur nicht Bestandteil des aktuellen Architektur-Zielbilds. Wie öffentliche/private Gruppen ohne Verzeichnis auffindbar bzw. einladbar sind, bleibt zu spezifizieren.
+- Bestehende bestätigte Kontakte und Gruppenmitgliedschaften bleiben als lokale, kryptografisch abgesicherte Beziehungen erhalten; das genaue Synchronisations- und Wiederherstellungsmodell muss dezentral entworfen werden.
+- Die früher empfohlene WebRTC-/STUN-/Signalisierungsarchitektur ist nicht freigegeben. Ein Protokoll darf nur verwendet werden, wenn der Verbindungsaufbau ohne zentrale Signalisierung und ohne Relay tatsächlich funktioniert. WebRTC kann daher nicht ungeprüft als Lösung übernommen werden.
+
+### Noch offene technische Kernfragen
+1. Wie tauschen zwei Apps Verbindungsparameter (z. B. Angebot/Antwort, Schlüssel-Fingerprints und Netzwerkadressen) aus, wenn kein Signalisierungsserver existiert? Mögliche manuelle Wege wie QR-Code, Datei oder Copy/Paste sind zu prüfen.
+2. Wie funktioniert ein geteilter Kontaktlink, wenn die Ziel-App gerade offline ist, ohne Anfrage- oder Klartextdaten bei einem Dienst zwischenzuspeichern?
+3. Wie werden Schlüsselidentität, Kontaktannahme, Widerruf, Blockieren und Replay-Schutz rein zwischen Geräten geprüft?
+4. Wie werden Gruppenmitgliedschaften, Rollen, Ivy-Ereignisse und Gruppen-Schlüsselwechsel dezentral verwaltet?
+5. Wie werden Gerätewechsel und Wiederherstellung ohne zentrale Konten-/Schlüsselverwaltung umgesetzt?
+6. Welche direkten Netzwerkverfahren funktionieren auf Android über WLAN und Mobilfunk ohne Relay, und wie erkennt die App deren Grenzen?
+7. Wie wird die Diagnose implementiert, ohne unnötige Netzwerkdaten zu sammeln?
+
+**Status:** Architekturentscheidung und Kontakt-Einladungsprinzip bestätigt; Protokoll, Offline-Verhalten, Gruppenverteilung, Schlüsselverwaltung und Verbindungsdiagnose noch offen. Keine App-Implementierung, Builds oder GitHub Actions gestartet.
