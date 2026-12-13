@@ -164,3 +164,33 @@ Beim Austritt des Gruppeninhabers gilt folgende vereinfachte Nachfolgeregel:
 Jedes Mitglied behält das Recht, die Gruppe selbstständig zu verlassen. Die automatische Nachfolge stellt sicher, dass eine Gruppe nicht versehentlich ohne verantwortlichen Inhaber zurückbleibt.
 
 **Status:** Produktentscheidung abgeschlossen; technische Umsetzung und UI bleiben offen.
+
+
+## Ergänzung vom 14.12.2026 – Standardrollen, Gruppenrechte und Security Bot Ivy
+
+Die Gruppenrechte werden zunächst mit drei verständlichen Rollen umgesetzt: Gruppeninhaber, Administrator und Mitglied. Der Nutzer hat die konkrete Ausgestaltung an die Konzeption delegiert; einfache Bedienung hat Vorrang vor einer komplexen Rechte-Matrix.
+
+### Standardrechte
+
+- Mitglieder dürfen Gruppeninhalte lesen, Nachrichten schreiben, auf Nachrichten reagieren, Bilder/Dateien im Gruppenchat teilen und eigene Nachrichten löschen.
+- Administratoren dürfen zusätzlich Gruppenname/Bild/Beschreibung ändern, Mitglieder verwalten, andere Nachrichten moderieren/löschen, Mitglieder zeitweise stummschalten und Ivy konfigurieren.
+- Nur der Gruppeninhaber darf Administratoren ernennen/entfernen, die Inhaberschaft übertragen oder die Gruppe endgültig löschen.
+- Der Inhaber kann bestimmen, ob alle Mitglieder oder nur Administratoren neue Mitglieder einladen dürfen.
+- Jedes Mitglied darf die Gruppe jederzeit verlassen. Beim Austritt des Inhabers gilt die bereits dokumentierte automatische Nachfolgeregel.
+- Gruppenmitgliedschaft allein gewährt keinerlei Zugriff auf persönliche Datei- und Ordnerfreigaben.
+
+### PEERfect Security Bot „Ivy“
+
+- Ivy ist ein optionales virtuelles Gruppenmitglied und kann bei der Gruppenerstellung hinzugefügt oder später aktiviert werden.
+- Vorgesehener Avatar: eigenständiger freundlicher weißer Roboter mit blau leuchtenden Augen und Schutzschild; der Nutzer hat das generierte Motiv als Ivy-Avatar ausgewählt.
+- „Ivy“ bleibt bis zur Markenprüfung vor öffentlicher Veröffentlichung ein vorläufiger Name.
+- Standard: erster Verstoß = freundlicher Hinweis; zweiter = Verwarnung; dritter = 60 Minuten Stummschaltung; weitere Verstöße = Administratorbenachrichtigung und menschliche Entscheidung.
+- Verstöße werden je Mitglied in einem rollierenden 24-Stunden-Fenster gezählt; nach 24 Stunden ohne weiteren Verstoß verfällt die Verwarnungsserie.
+- Ivy darf keine Mitglieder entfernen, keine dauerhaften Strafen verhängen und keine Gruppeninhaber-/Administratorrechte ändern. Administratoren können Stummschaltungen aufheben oder verlängern.
+- Erkennung muss Kontext beachten und darf nicht allein aufgrund eines einzelnen mehrdeutigen Wortes bestrafen.
+- Alle Gruppenmitglieder müssen sehen können, dass Ivy aktiv ist und Gruppeninhalte zur Moderation ausgewertet werden.
+- Ivy darf nur den Gruppenraum auswerten, in dem sie aktiviert ist. Kein Zugriff auf private Einzelchats oder persönliche, nicht freigegebene Dateien.
+- E2EE bleibt verbindlich: keine heimliche Entschlüsselung auf einem zentralen Server. Die technische Umsetzung muss Bot-Teilnahme bzw. lokale/on-device Analyse mit transparenter Vertrauensentscheidung und ohne Klartextweitergabe an den Signalisierungsdienst ermöglichen.
+- Moderationsereignisse müssen nachvollziehbar, gruppenbezogen und datensparsam protokolliert werden. Endgültige Ausschlüsse bleiben menschliche Entscheidungen.
+
+**Status:** Produktgrundmodell festgelegt; konkrete UI und technische Architektur offen.
