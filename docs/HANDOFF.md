@@ -80,7 +80,7 @@ Die vier vom Nutzer erwähnten GitHub Secrets für Key-/Update-Infrastruktur sin
 
 ## 7. Updates
 
-Updatefähigkeit von Beginn an mitplanen. Vor Implementierung klären:
+Updatefähigkeit von Beginn an mitplanen. Im bestehenden Topf-Secret-Workflow `.github/workflows/android-ci.yml` ist folgendes Muster vorhanden: JDK 17, Android SDK 36, Gradle 8.13, Release-Builds, Signaturprüfung mit `apksigner` und Veröffentlichung signierter APKs als GitHub-Release-Assets. Licence Studio nutzt einen manuellen `workflow_dispatch`-Release-Build mit temporärem Keystore, Signaturprüfung und Actions-Artefakt. Diese Muster sind Referenzen, keine bereits für PEERfect eingerichtete Updatefunktion. Vor Implementierung klären:
 - Versions-/Release-Metadaten und Update-Prüfung.
 - Signaturprüfung und Vertrauenskette.
 - Sichere Verteilung und Installation unter Android (Android-Systembestätigung bzw. geeigneter offizieller Installationsweg).
@@ -98,15 +98,17 @@ Updatefähigkeit von Beginn an mitplanen. Vor Implementierung klären:
 
 ## 9. Nächste Schritte
 
-1. Licence_Studio und die zugehörigen Release-/Verifier-Projekte genauer untersuchen, um die konkrete Key-Funktion und die vier GitHub Secrets sicher zu identifizieren.
-2. Bestehende Update-Infrastruktur prüfen und auf PEERfect übertragen, ohne Geheimnisse offenzulegen.
+1. Licence_Studio-Key-Backup-/Restore-Status und den tatsächlich aktiven TSL1-Public-Key nachvollziehen; vorhandene Schlüsselabweichung auflösen, bevor ein Verifier eingebaut wird.
+2. Klären, ob PEERfect denselben APK-Release-Keystore wie Topf Secret verwenden soll; die vier Secret-Namen sind bekannt, Secret-Werte bleiben ausschließlich in GitHub.
 3. Technische Grundentscheidungen für Android-App, Signalisierung und direkte P2P-Verbindungen dokumentieren.
-4. App-Grundgerüst und Projektstruktur planen.
-5. Erst danach mit der Implementierung beginnen – Key-/Update-Grundlagen früh integrieren.
-6. Messenger, Familienidentitäten, Berechtigungsmodell und P2P-Dateitransfers schrittweise umsetzen und dokumentieren.
+4. App-Grundgerüst und Projektstruktur planen; Paketname/Application ID vor dem ersten Android-Projektcommit festlegen.
+5. Update-/Release-Pipeline mit signierten APKs, Signaturprüfung und nachvollziehbaren Releases einrichten, ohne unbeabsichtigt Actions auszulösen.
+6. Lizenz-/Key-Funktion erst nach bestätigter öffentlicher Identität integrieren.
+7. Messenger, Familienidentitäten, Berechtigungsmodell und P2P-Dateitransfers schrittweise umsetzen und dokumentieren.
 
 ## 10. Arbeitsstand dieses Handoffs
 
-**Erledigt:** Repository geprüft, `development` angelegt, PEERfect-Konzept und feste P2P-Entscheidung dokumentiert.  
-**Offen:** Detaillierte Prüfung des vorhandenen Key-Systems, der vier Secrets und der Update-Workflows; technische Architektur; App-Grundgerüst.  
+**Erledigt:** Repository geprüft, `development` angelegt, PEERfect-Konzept und feste P2P-Entscheidung dokumentiert. Vier APK-Signierungs-Secret-Namen in den Referenzprojekten bestätigt. Release-/Update-Workflows von Topf Secret und Licence Studio gesichtet. TSL1- und APK-Signaturschlüssel klar voneinander abgegrenzt.
+
+**Offen:** Aktive TSL1-Schlüsselidentität und Backup-/Restore-Verifikation klären; Paketname/Application ID festlegen; PEERfect-Architektur und App-Grundgerüst ausarbeiten; Update-Pipeline planen. Noch keine App-Implementierung, Builds oder Actions gestartet.  
 **Wichtig:** Dieses Dokument nach jedem größeren Arbeitsschritt aktualisieren, damit ein neuer Chat nahtlos fortsetzen kann.
