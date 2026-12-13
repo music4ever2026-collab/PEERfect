@@ -119,3 +119,16 @@ Wenn Upload erlaubt ist:
 **Festgelegt:** Persönliche lokale Dateibereiche; privat als Standard; Freigabe an ausgewählte Personen oder eine konkrete Gruppe; keine automatische Berechtigung durch Gruppenmitgliedschaft; keine automatische Aufnahme künftiger Gruppenmitglieder; drei Empfängerrechte: Ansehen und Herunterladen standardmäßig an, Hochladen standardmäßig aus; keinerlei Löschrecht für Empfänger; Ordnervererbung mit kontrollierten Ausnahmen; kein Weiterteilen fremder Freigaben; Upload als neue Datei auf dem Gerät des Zielordner-Eigentümers; kein stilles Überschreiben; Löschrecht ausdrücklich und standardmäßig aus; Widerruf stoppt künftige Zugriffe, nicht bereits gespeicherte Kopien; ausschließlich direkte verschlüsselte P2P-Transfers ohne Cloud, TURN oder Relay; Offline-Geräte führen zu wartenden Transfers.
 
 **Noch nicht umgesetzt:** Keine App-Dateien, Datenmodelle, Builds oder GitHub Actions. Dieses Dokument ist die Produkt- und Architekturvorgabe für die spätere Implementierung.
+
+
+## Verbindliche Architekturergänzung vom 14.12.2026 – ausschließlich App-zu-App
+
+Die bisherige Erwähnung eines Signalisierungsdienstes und STUN-Dienstes wird durch die neue Vorgabe des Nutzers ersetzt: **Auch Dateiübertragungen dürfen ausschließlich direkt zwischen den beteiligten PEERfect-Apps stattfinden.**
+
+- Kein zentraler PEERfect-Server, kein Signalisierungsdienst, kein STUN-/TURN-Dienst, kein Relay und kein Cloud-Zwischenspeicher.
+- Netzwerkparameter und Verbindungsinformationen müssen ohne zentrale Vermittlungsinfrastruktur zwischen den Geräten ausgetauscht werden. Mögliche Wege (z. B. QR-Code, lokale Netzwerk-Erkennung oder manuell geteilte Verbindungsdaten) sind noch zu prüfen.
+- Dateien werden nur bei einer tatsächlich aufgebauten direkten Verbindung übertragen.
+- Ist keine direkte Verbindung möglich oder ein Gerät offline, bleibt der Transfer pausiert bzw. ausstehend. Es gibt keinen automatischen Umweg.
+- Die App soll mit einer verständlichen Diagnose mögliche Ursachen und lokale Lösungsschritte anbieten, ohne dafür einen Vermittlungsdienst einzuschalten.
+
+**Status:** Ausschließlich direkte Übertragung ohne jegliche zentrale oder fremde Vermittlung verbindlich; konkretes Verbindungs- und Handshake-Protokoll offen.
