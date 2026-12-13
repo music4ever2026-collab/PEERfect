@@ -77,10 +77,14 @@ Keine Pflicht-Familiengründung, kein Ausfüllen eines persönlichen Profils und
 Einladungen sollen leicht teilbar sein, zum Beispiel über QR-Code oder einen sicheren Einladungslink. Sie bleiben zusätzlich zum neuen Such-/Freundschaftsmodell als einfacher Weg für direkte Kontakte oder Gruppeneinladungen möglich.
 
 **Gruppensichtbarkeit:**
+- Jeder PEERfect-Nutzer darf eine Gruppe erstellen; es gibt keine Beschränkung auf zentrale oder Familienadministratoren.
+- Der Ersteller legt die Rechteverteilung fest und entscheidet, welche Mitglieder welche Aktionen ausführen dürfen. Die konkreten Rechte und Rollen werden noch einzeln festgelegt.
 - Jede Gruppe erhält eine Einstellung „Öffentlich“ oder „Privat“.
 - Öffentliche Gruppen können über die Gruppensuche gefunden werden.
 - Private Gruppen erscheinen nicht in Suchergebnissen und sind nur über eine direkte Einladung bzw. einen privaten Beitrittsweg erreichbar.
-- Die konkrete Vorschau öffentlicher Gruppen (z. B. Name, Bild, Beschreibung) sowie die Frage, ob ein Beitritt sofort oder nach Bestätigung erfolgt, sind noch festzulegen.
+- Wird jemand zu einer Gruppe hinzugefügt/eingeladen oder tritt einer öffentlichen Gruppe bei, wird die Person unmittelbar Mitglied; eine zusätzliche Beitrittsannahme ist nicht erforderlich.
+- Jedes Mitglied kann die Gruppe jederzeit selbstständig verlassen.
+- Die konkrete Vorschau öffentlicher Gruppen (z. B. Name, Bild, Beschreibung) wird noch festgelegt.
 - Die Auffindbarkeit einer Gruppe darf keine Einsicht in private Chats, Dateien oder nicht freigegebene Mitgliederinformationen ermöglichen.
 
 Sicherheitsanforderungen:
@@ -113,8 +117,8 @@ Technisch notwendige Verbindungs- und Sicherheitsmetadaten können je nach spät
 1. Wie können Nutzer neue Geräte hinzufügen oder nach Verlust wieder Zugang erhalten, ohne persönliche Pflichtdaten zu verlangen?
 2. Welche Regeln gelten für Namenssuche (Teilstrings, exakte Treffer, Missbrauchsschutz und Namenswechsel)?
 3. Welche Informationen zeigt ein Nutzer-Suchergebnis vor Annahme einer Freundschaftsanfrage?
-4. Können öffentliche Gruppen sofort beigetreten werden oder ist eine Bestätigung durch Admins/Moderatoren erforderlich?
-5. Welche Informationen zeigt die Suche zu öffentlichen Gruppen; welche Rollen und Moderationsrechte gibt es?
+4. Welche konkreten Gruppenrechte kann der Ersteller pro Mitglied bzw. Rolle vergeben (Nachrichten schreiben, Mitglieder einladen/entfernen, Gruppeninfos bearbeiten, weitere Administratoren bestimmen usw.)?
+5. Welche Informationen zeigt die Suche zu öffentlichen Gruppen?
 6. Wie sehen Einladungslink, QR-Code, Ablaufzeit und Widerruf konkret aus?
 7. Welche minimalen Metadaten benötigt der Signalisierungsdienst?
 
@@ -125,6 +129,7 @@ Technisch notwendige Verbindungs- und Sicherheitsmetadaten können je nach spät
 - Kein Pflicht-Profilfoto.
 - Kein frei browsbares Gesamtverzeichnis aller Nutzer (gezielte Namenssuche ist ausdrücklich vorgesehen).
 - Private Gruppen dürfen nicht über die Suche auffindbar sein.
+- Mitglieder müssen eine Gruppe jederzeit selbstständig verlassen können.
 - Kein zentraler Familienverwalter als zwingende Hürde für jede Einladung.
 - Keine Offenlegung privater Chats oder Dateien allein durch Annahme einer Einladung.
 - Keine Behauptung vollständiger Anonymität gegenüber technischer Infrastruktur.
