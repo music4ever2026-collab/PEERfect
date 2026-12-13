@@ -1,7 +1,7 @@
 # PEERfect – Projektübergabe
 
 **Stand:** 13.12.2026  
-**Status:** Konzept- und Startphase  
+**Status:** Konzept- und Architekturvorbereitung  
 **Arbeitsbranch:** `development`
 
 ## 1. Projektziel
@@ -62,7 +62,7 @@ Die konkreten Chat-Funktionen und das Onboarding werden noch spezifiziert.
 - Ein App-Schalter soll den Hintergrund-Datenaustausch aktivieren/deaktivieren.
 - Offline-Geräte können ihre lokalen Dateien nicht bereitstellen. Es gibt keinen zentralen Ersatzspeicher.
 
-## 6. Sicherheit und Schlüssel
+## 6. Sicherheit, TSL1-Lizenzprüfung und Schlüssel
 
 - Etablierte, geprüfte Kryptografie verwenden; keine eigene Kryptografie erfinden.
 - Ende-zu-Ende-Verschlüsselung für Chats und Dateien.
@@ -70,53 +70,76 @@ Die konkreten Chat-Funktionen und das Onboarding werden noch spezifiziert.
 - Widerruf stoppt künftige Zugriffe; bereits heruntergeladene Kopien lassen sich nicht zuverlässig fernlöschen.
 - Keine absolute Sicherheit versprechen.
 
-### Bestehendes Lizenz-/Key-System prüfen
+### TSL1 – bestätigter öffentlicher Prüfschlüssel
 
-Der Nutzer möchte die Key-Funktion aus seinem bestehenden Licence-Manager-Projekt frühzeitig in PEERfect integrieren und die Updatefähigkeit von Anfang an berücksichtigen.
+Der Nutzer hat den aktiven öffentlichen Prüfschlüssel direkt aus Licence Studio übermittelt und ausdrücklich als korrekt bestätigt. Der Fingerprint wurde zusätzlich unabhängig aus dem übermittelten Schlüsselmaterial berechnet und stimmt mit der Bestätigung überein.
 
-Gefundenes Referenzprojekt: `firetvstick2k2-afk/Licence_Studio`, Branch `development`. Das Licence-Studio-Handoff beschreibt TSL1-Lizenz-Tokens mit ECDSA P-256 / SHA256withECDSA. Die README ist beim Schlüssel-Speicherort nicht mehr aktuell: Das Handoff dokumentiert inzwischen ein wiederherstellbares EC-Schlüsselpaar, dessen privater Schlüssel lokal AES-256-GCM-verschlüsselt gespeichert wird (Backupformat `LSK2`, PBKDF2-HMAC-SHA256 mit 600.000 Iterationen). Dieser Lizenzschlüssel ist ausdrücklich getrennt vom Android-APK-Signaturschlüssel. Die Backup-/Restore- und Wiederherstellbarkeit müssen vor Produktivnutzung geprüft werden.
+- Algorithmus: ECDSA P-256
+- Signaturverfahren: SHA256withECDSA
+- Format: X.509 SubjectPublicKeyInfo (DER), Base64URL-kodiert
+- SHA-256-Fingerprint des DER-Schlüsselmaterials: `58A59A289E60FBE234D062CD5B5B7880238229EA310366F4A17D84FCC8A91585`
+- Öffentlicher Schlüssel (Base64URL):
+  `MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEEO_8xiWBZLIQw--gBpf1Touzg5jPDJLbLHbHiRUlakcvVTgdEcqSBf3-wsU9pzvsF9yCpKZfz4lWWB4bj2LGnQ`
 
-Die vier GitHub Actions Secrets sind in den vorhandenen Workflows bestätigt:
+Dieser Schlüssel ist die bestätigte Vertrauensbasis für die spätere TSL1-Prüfung in PEERfect. Der private Lizenz-Signaturschlüssel wird niemals angefordert, veröffentlicht oder in PEERfect eingebettet.
+
+**Abgrenzung zu Topf Secret:** Dort dokumentierte bzw. eingebettete Public Keys dürfen nicht ungeprüft übernommen oder mit diesem bestätigten Licence-Studio-Schlüssel verwechselt werden. Für PEERfect gilt ausdrücklich der oben bestätigte Schlüssel.
+
+### Licence Studio – Referenz für das Lizenzsystem
+
+Referenzprojekt: `firetvstick2k2-afk/Licence_Studio`, Branch `development`.
+
+Das Licence-Studio-Handoff dokumentiert ein wiederherstellbares EC-Schlüsselpaar, dessen privater Schlüssel lokal AES-256-GCM-verschlüsselt gespeichert wird (Backupformat `LSK2`, PBKDF2-HMAC-SHA256 mit 600.000 Iterationen). Der Lizenzschlüssel ist ausdrücklich getrennt vom Android-APK-Signaturschlüssel. Backup-/Restore- und Wiederherstellbarkeit müssen vor Produktivnutzung des Ausstellungs-/Verwaltungsprozesses geprüft werden; die Verifikation des öffentlichen Schlüssels in PEERfect benötigt keinen privaten Schlüssel.
+
+### Android-APK-Signierung – GitHub Secrets
+
+Der Nutzer hat bestätigt, dass alle vier folgenden GitHub Actions Secrets in den Repository-Einstellungen von PEERfect eingetragen sind:
+
 - `ANDROID_KEYSTORE_BASE64`
 - `ANDROID_KEYSTORE_PASSWORD`
 - `ANDROID_KEY_ALIAS`
 - `ANDROID_KEY_PASSWORD`
 
-Sie dienen ausschließlich der APK-Release-Signierung, nicht der TSL1-Lizenzsignierung. Der Workflow dekodiert den Keystore temporär, signiert die APK und entfernt die temporäre Datei. Secret-Werte bleiben in GitHub und werden weder im Chat angefordert noch ins Repository geschrieben. Ob PEERfect denselben APK-Keystore verwenden soll, ist noch zu entscheiden.
-
-**Schlüsselabweichung gefunden:** Das Licence-Studio-Handoff nennt einen öffentlichen Schlüssel-Kandidaten, der ausdrücklich nicht zum im Topf-Secret-Verifier eingebetteten Schlüssel passt. Der aktuelle Topf-Secret-Quellcode enthält wiederum einen konkreten X.509-Public-Key. Diese Diskrepanz darf nicht durch Raten oder stilles Austauschen behoben werden. Den Nutzer erst dann um den aktiven öffentlichen Schlüssel bitten, wenn PEERfects Verifier-Integration konkret vorbereitet wird. Niemals nach dem privaten Schlüssel fragen.
+Sie dienen ausschließlich der APK-Release-Signierung, nicht der TSL1-Lizenzsignierung. Secret-Werte bleiben ausschließlich in GitHub und werden weder im Chat angefordert noch ins Repository geschrieben. Ob dieselbe APK-Signaturidentität wie bei einer anderen App verwendet werden soll, ist eine getrennte Release-Entscheidung und darf nicht stillschweigend angenommen werden.
 
 ## 7. Updates
 
-Updatefähigkeit von Beginn an mitplanen. Im bestehenden Topf-Secret-Workflow `.github/workflows/android-ci.yml` ist folgendes Muster vorhanden: JDK 17, Android SDK 36, Gradle 8.13, Release-Builds, Signaturprüfung mit `apksigner` und Veröffentlichung signierter APKs als GitHub-Release-Assets. Licence Studio nutzt einen manuellen `workflow_dispatch`-Release-Build mit temporärem Keystore, Signaturprüfung und Actions-Artefakt. Diese Muster sind Referenzen, keine bereits für PEERfect eingerichtete Updatefunktion. Vor Implementierung klären:
+Updatefähigkeit von Beginn an mitplanen. In den Referenzprojekten existieren folgende Muster:
+- Topf Secret: JDK 17, Android SDK 36, Gradle 8.13, Release-Builds, Signaturprüfung mit `apksigner` und Veröffentlichung signierter APKs als GitHub-Release-Assets.
+- Licence Studio: manueller `workflow_dispatch`-Release-Build mit temporärem Keystore, Signaturprüfung und Actions-Artefakt.
+
+Diese Muster sind Referenzen, keine bereits für PEERfect eingerichtete Updatefunktion. Vor Implementierung klären:
 - Versions-/Release-Metadaten und Update-Prüfung.
 - Signaturprüfung und Vertrauenskette.
 - Sichere Verteilung und Installation unter Android (Android-Systembestätigung bzw. geeigneter offizieller Installationsweg).
-- Die vier vorhandenen GitHub Secrets und ihre exakten Aufgaben.
 - Keine privaten Signaturschlüssel in Git oder APK einbetten.
+- Builds/Actions möglichst manuell auslösen, um unnötigen Verbrauch von GitHub-Actions-Minuten zu vermeiden.
 
 ## 8. Aktueller GitHub-Stand
 
 - Repository wurde als öffentlich bestätigt.
 - Default-Branch: `main`.
 - Initialer Commit: `129277b77aefc2e934ac7260249c3566d4ff1bd2`.
-- `README.md` enthält bisher nur `# PEERfect`.
-- Branch `development` wurde am 13.12.2026 auf dem initialen Commit angelegt.
+- Branch `development` ist vorhanden und bleibt der einzige Arbeitsbranch.
+- Letzter vor dieser Handoff-Aktualisierung geprüfter Stand von `development`: `73c2af2a4d45db53dce964f4782eadfb14cc0004`.
+- Letzter vor dieser Handoff-Aktualisierung geprüfter Blob-SHA von `docs/HANDOFF.md`: `fd73fdc05bbd388c4b0b2bc21e68adb310b10bde`.
 - Noch keine App-Dateien, keine Implementierung, keine Builds und keine Actions gestartet.
 
 ## 9. Nächste Schritte
 
-1. Licence_Studio-Key-Backup-/Restore-Status und den tatsächlich aktiven TSL1-Public-Key nachvollziehen; vorhandene Schlüsselabweichung auflösen, bevor ein Verifier eingebaut wird.
-2. Klären, ob PEERfect denselben APK-Release-Keystore wie Topf Secret verwenden soll; die vier Secret-Namen sind bekannt, Secret-Werte bleiben ausschließlich in GitHub.
-3. Technische Grundentscheidungen für Android-App, Signalisierung und direkte P2P-Verbindungen dokumentieren.
-4. App-Grundgerüst und Projektstruktur planen; Paketname/Application ID vor dem ersten Android-Projektcommit festlegen.
-5. Update-/Release-Pipeline mit signierten APKs, Signaturprüfung und nachvollziehbaren Releases einrichten, ohne unbeabsichtigt Actions auszulösen.
-6. Lizenz-/Key-Funktion erst nach bestätigter öffentlicher Identität integrieren.
-7. Messenger, Familienidentitäten, Berechtigungsmodell und P2P-Dateitransfers schrittweise umsetzen und dokumentieren.
+1. Technische Architektur für Android-App, Familienidentitäten, Einladungen und Signalisierung ausarbeiten.
+2. Direkte P2P-Verbindungstechnologie und Android-Hintergrundbetrieb anhand der verbindlichen Vorgabe „kein Relay, keine Cloud-Dateiablage“ festlegen.
+3. Rechte-/Freigabemodell für Ordner und Dateien präzisieren (Vererbung, individuelle Ausnahmen, Widerruf und Löschverhalten).
+4. Paketname/Application ID vor dem ersten Android-Projektcommit festlegen.
+5. App-Grundgerüst und Projektstruktur planen und anschließend auf `development` anlegen, ohne automatisch Builds oder Actions auszulösen.
+6. TSL1-Verifier mit dem oben bestätigten öffentlichen Schlüssel integrieren und gegen gültige, ungültige sowie manipulierte Tokens testen.
+7. Update-/Release-Pipeline mit signierten APKs, Signaturprüfung und nachvollziehbaren Releases einrichten, ohne unbeabsichtigt Actions auszulösen.
+8. Messenger und P2P-Dateitransfers schrittweise umsetzen und dokumentieren.
 
 ## 10. Arbeitsstand dieses Handoffs
 
-**Erledigt:** Repository geprüft, `development` angelegt, PEERfect-Konzept und feste P2P-Entscheidung dokumentiert. Vier APK-Signierungs-Secret-Namen in den Referenzprojekten bestätigt. Release-/Update-Workflows von Topf Secret und Licence Studio gesichtet. TSL1- und APK-Signaturschlüssel klar voneinander abgegrenzt.
+**Erledigt:** Repository geprüft; `development` angelegt; PEERfect-Konzept und feste P2P-Entscheidung dokumentiert; vier APK-Signierungs-Secrets in den Referenzprojekten verifiziert und vom Nutzer in PEERfect eingetragen; TSL1-Public-Key direkt aus Licence Studio erhalten, vom Nutzer bestätigt und Fingerprint unabhängig gegengeprüft; APK- und TSL1-Schlüssel klar voneinander abgegrenzt.
 
-**Offen:** Aktive TSL1-Schlüsselidentität und Backup-/Restore-Verifikation klären; Paketname/Application ID festlegen; PEERfect-Architektur und App-Grundgerüst ausarbeiten; Update-Pipeline planen. Noch keine App-Implementierung, Builds oder Actions gestartet.  
+**Offen:** Architekturentscheidungen für Identität/Einladung, direkte Verbindung und Berechtigungen; Paketname/Application ID; App-Grundgerüst; TSL1-Verifier-Implementierung; Update-/Release-Pipeline. Noch keine App-Implementierung, Builds oder Actions gestartet.
+
 **Wichtig:** Dieses Dokument nach jedem größeren Arbeitsschritt aktualisieren, damit ein neuer Chat nahtlos fortsetzen kann.
