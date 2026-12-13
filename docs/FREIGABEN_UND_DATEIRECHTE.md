@@ -28,10 +28,9 @@ Es gibt zwei einfache Wege:
 |---|---|---|
 | Ansehen | Ordner und Dateiinformationen sehen; Inhalte öffnen, soweit unterstützt | Ein |
 | Herunterladen | Datei auf das eigene Gerät übertragen | Ein |
-| Hochladen | Eigene Dateien in den freigegebenen Zielordner übertragen | Aus |
-| Löschen | Inhalte aus dem freigegebenen Originalordner entfernen | Aus |
+| Hochladen | Eigene Dateien in den freigegebenen Upload-Ordner übertragen | Aus |
 
-Die Rechte werden je Freigabe festgelegt. Der Eigentümer kann sie für Unterordner oder einzelne Dateien anpassen. Empfänger dürfen Freigaben nicht weiterteilen, keine Rechte verändern und keine weiteren Personen hinzufügen. Gruppenadministratoren erhalten durch ihre Gruppenrolle keinerlei zusätzliche Rechte an persönlichen Dateien.
+Die Rechte werden je Freigabe festgelegt. Der Eigentümer kann sie für Unterordner oder einzelne Dateien anpassen. **Ein Löschrecht für Empfänger existiert grundsätzlich nicht und kann in keiner Freigabe, keinem Gruppenrecht und keiner individuellen Ausnahme aktiviert werden.** Empfänger dürfen Freigaben nicht weiterteilen, keine Rechte verändern und keine weiteren Personen hinzufügen. Gruppenadministratoren erhalten durch ihre Gruppenrolle keinerlei zusätzliche Rechte an persönlichen Dateien. Ausschließlich der Eigentümer darf eigene Originaldateien und Ordner löschen oder in den Papierkorb verschieben.
 
 ## 4. Ordnervererbung
 
@@ -54,7 +53,7 @@ Wenn Upload erlaubt ist:
 ## 6. Löschen und Wiederherstellen
 
 - Ohne Löschrecht kann ein Empfänger nur seine lokale Download-Kopie löschen oder die Freigabeansicht ausblenden. Das Original bleibt unverändert.
-- Mit ausdrücklich erteiltem Löschrecht darf er eine Datei aus dem freigegebenen Originalordner entfernen.
+- Empfänger dürfen niemals Dateien oder Ordner aus dem Originalbereich des Eigentümers löschen. Eine solche Berechtigung wird weder angeboten noch technisch unterstützt.
 - Die Löschung wird auf dem Eigentümergerät autorisiert und nach Möglichkeit zunächst in dessen Papierkorb verschoben.
 - Der Eigentümer kann Inhalte wiederherstellen oder endgültig löschen.
 - Ist das Eigentümergerät offline, bleibt die Löschaktion sichtbar ausstehend. Erfolg wird erst nach tatsächlicher Ausführung gemeldet.
@@ -117,6 +116,6 @@ Wenn Upload erlaubt ist:
 
 ## 13. Verbindlicher Produktstand
 
-**Festgelegt:** Persönliche lokale Dateibereiche; privat als Standard; Freigabe an ausgewählte Personen oder eine konkrete Gruppe; keine automatische Berechtigung durch Gruppenmitgliedschaft; keine automatische Aufnahme künftiger Gruppenmitglieder; vier Rechte mit Upload/Löschen standardmäßig aus; Ordnervererbung mit kontrollierten Ausnahmen; kein Weiterteilen fremder Freigaben; Upload als neue Datei auf dem Gerät des Zielordner-Eigentümers; kein stilles Überschreiben; Löschrecht ausdrücklich und standardmäßig aus; Widerruf stoppt künftige Zugriffe, nicht bereits gespeicherte Kopien; ausschließlich direkte verschlüsselte P2P-Transfers ohne Cloud, TURN oder Relay; Offline-Geräte führen zu wartenden Transfers.
+**Festgelegt:** Persönliche lokale Dateibereiche; privat als Standard; Freigabe an ausgewählte Personen oder eine konkrete Gruppe; keine automatische Berechtigung durch Gruppenmitgliedschaft; keine automatische Aufnahme künftiger Gruppenmitglieder; drei Empfängerrechte: Ansehen und Herunterladen standardmäßig an, Hochladen standardmäßig aus; keinerlei Löschrecht für Empfänger; Ordnervererbung mit kontrollierten Ausnahmen; kein Weiterteilen fremder Freigaben; Upload als neue Datei auf dem Gerät des Zielordner-Eigentümers; kein stilles Überschreiben; Löschrecht ausdrücklich und standardmäßig aus; Widerruf stoppt künftige Zugriffe, nicht bereits gespeicherte Kopien; ausschließlich direkte verschlüsselte P2P-Transfers ohne Cloud, TURN oder Relay; Offline-Geräte führen zu wartenden Transfers.
 
 **Noch nicht umgesetzt:** Keine App-Dateien, Datenmodelle, Builds oder GitHub Actions. Dieses Dokument ist die Produkt- und Architekturvorgabe für die spätere Implementierung.
