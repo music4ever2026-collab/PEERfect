@@ -199,3 +199,57 @@ Die Regel für den Austritt des Gruppeninhabers wird vereinfacht und ersetzt den
 **Begriffe:** Der Gruppeninhaber trägt die letzte Verantwortung und erhält die Inhaberrechte. Administratoren unterstützen die Verwaltung. Die automatische Nachfolge betrifft nur die Inhaberschaft und verändert nicht die persönlichen Datei- und Ordnerrechte der Mitglieder.
 
 **Status:** Produktentscheidung abgeschlossen; technische Umsetzung und UI bleiben offen.
+
+
+## Ergänzung vom 14.12.2026 – Gruppenrechte als einfaches Standardmodell und PEERfect Security Bot „Ivy“
+
+Der Nutzer hat die Ausgestaltung der Gruppenrechte ausdrücklich an die Konzeption delegiert. Ziel ist ein vollständiges, leicht verständliches Grundmodell, das später bei Bedarf erweitert werden kann. Technische Einzelberechtigungen sollen nicht in der normalen Oberfläche sichtbar werden.
+
+### Rollen
+
+- **Gruppeninhaber:** Eine Person pro Gruppe. Hat die vollständige Gruppenverwaltung, ernennt/entfernt Administratoren, überträgt die Inhaberschaft und kann die Gruppe endgültig löschen.
+- **Administrator:** Unterstützt die Gruppenverwaltung und Moderation. Darf Gruppeninformationen verwalten, Mitglieder hinzufügen/entfernen, Nachrichten moderieren und Ivy-Einstellungen verwalten. Darf keine Administratoren ernennen/entfernen, die Inhaberschaft übertragen oder die Gruppe endgültig löschen.
+- **Mitglied:** Kann die Gruppe normal nutzen, Nachrichten senden und an der Unterhaltung teilnehmen. Jedes Mitglied kann jederzeit selbstständig austreten.
+
+### Sinnvolle Standardrechte
+
+| Aktion | Mitglied | Administrator | Inhaber |
+|---|---:|---:|---:|
+| Gruppennachrichten lesen und schreiben | Ja | Ja | Ja |
+| Bilder/Dateien im Gruppenchat teilen | Ja | Ja | Ja |
+| Auf Nachrichten reagieren/antworten | Ja | Ja | Ja |
+| Eigene Nachrichten löschen | Ja | Ja | Ja |
+| Gruppenname, Bild und Beschreibung ändern | Nein | Ja | Ja |
+| Mitglieder einladen/hinzufügen | Nach Gruppeneinstellung | Ja | Ja |
+| Mitglieder entfernen | Nein | Ja | Ja |
+| Nachrichten anderer Mitglieder moderieren/löschen | Nein | Ja | Ja |
+| Mitglieder zeitweise stummschalten | Nein | Ja | Ja |
+| Ivy und Moderationseinstellungen verwalten | Nein | Ja | Ja |
+| Administratoren ernennen/entfernen | Nein | Nein | Ja |
+| Inhaberschaft übertragen | Nein | Nein | Ja |
+| Gruppe endgültig löschen | Nein | Nein | Ja |
+| Gruppe selbst verlassen | Ja | Ja | Ja, mit geregelter Nachfolge |
+
+Der Inhaber kann zusätzlich mit einem einfachen Schalter festlegen, ob alle Mitglieder oder nur Administratoren neue Mitglieder einladen dürfen. Administratorrechte sind bewusst begrenzt; sensible Eigentümeraktionen bleiben beim Inhaber. Der Inhaber kann weitere Gruppenrechte in verständlicher Form anpassen, ohne eine technische Berechtigungsmatrix bedienen zu müssen.
+
+### PEERfect Security Bot – Ivy
+
+**Produktentscheidung:** Ivy wird als optionales, virtuelles Gruppenmitglied vorgesehen. Der Gruppeninhaber kann Ivy bereits beim Erstellen einer Gruppe hinzufügen oder später aktivieren. Das eigenständige, vom Nutzer ausgewählte Roboterbild mit blauem Schutzschild ist Ivys vorgesehener Avatar. Der Name „Ivy“ ist vorläufiger Produkt-/Arbeitsname; vor öffentlicher Vermarktung ist eine Markenprüfung vorgesehen.
+
+**Aufgabe:** Ivy unterstützt einen respektvollen Umgang und kann nach den Regeln der jeweiligen Gruppe Beleidigungen, persönliche Angriffe und Spam erkennen. Die Erkennung muss Kontext berücksichtigen; einzelne Wörter dürfen nicht ohne Kontext automatisch als Verstoß gewertet werden.
+
+**Einfache Standardkonfiguration:**
+1. Erster erkannter Verstoß: freundlicher Hinweis.
+2. Zweiter erkannter Verstoß: deutliche Verwarnung.
+3. Dritter erkannter Verstoß: automatische Stummschaltung für 60 Minuten.
+4. Weitere Verstöße: Administratoren werden informiert; weitere Maßnahmen entscheiden Menschen.
+
+Als Standard zählt Ivy Verstöße je Mitglied innerhalb eines rollierenden 24-Stunden-Fensters. Nach 24 Stunden ohne weiteren Verstoß verfällt die Verwarnungsserie. Administratoren können eine Stummschaltung aufheben oder verlängern. Ivy darf niemanden aus der Gruppe werfen, keine dauerhaften Strafen verhängen und keine Administrator-/Inhaberrechte ändern. Gruppeninhaber und Administratoren können Ivy deaktivieren und ihre Regeln anpassen.
+
+**Transparenz und Verschlüsselung:** Ivy darf ausschließlich Nachrichten und Gruppenereignisse der Gruppe auswerten, in der sie aktiviert wurde. Sie erhält keinerlei Zugriff auf private Einzelchats, persönliche Dateibereiche oder nicht freigegebene Dateien. Alle Gruppenmitglieder müssen klar erkennen können, dass Ivy aktiv ist und Gruppeninhalte zum Zweck der Moderation analysiert werden. Da PEERfect Ende-zu-Ende-Verschlüsselung vorsieht, darf der Signalisierungsdienst keine Klartexte zur Bot-Analyse erhalten. Die konkrete technische Umsetzung muss eine vertrauenswürdige, verschlüsselte Bot-Teilnahme bzw. lokale/on-device Moderation gewährleisten und darf keine heimliche Server-Entschlüsselung einführen. Ob dafür ein lokales Modell, regelbasierte Erkennung oder eine Kombination verwendet wird, ist anhand Geräteanforderungen und Datenschutz zu entscheiden. Bei Nichterreichbarkeit des Moderationsprozesses darf keine unzuverlässige oder doppelte Sanktion entstehen; Ereignisse müssen eindeutig und nachvollziehbar verarbeitet werden.
+
+**Protokollierung:** Gruppenmitglieder erhalten eine verständliche Mitteilung über Verwarnungen und Stummschaltungen. Administratoren können die Moderationsereignisse und den Grund nachvollziehen. Protokolle enthalten nur notwendige Informationen und sind auf die jeweilige Gruppe beschränkt.
+
+**Wichtig:** Ivy ist eine Unterstützung, kein autonomer Gruppenrichter. Ein endgültiger Ausschluss bleibt immer eine menschliche Entscheidung durch Inhaber/Administratoren.
+
+**Status:** Produktgrundmodell und gewünschtes Verhalten festgelegt; UI, technische Architektur, Erkennungsqualität, Datenschutzdetails und Umsetzung bleiben offen. Noch keine App-Implementierung, Builds oder GitHub Actions gestartet.
