@@ -74,9 +74,17 @@ Die konkreten Chat-Funktionen und das Onboarding werden noch spezifiziert.
 
 Der Nutzer möchte die Key-Funktion aus seinem bestehenden Licence-Manager-Projekt frühzeitig in PEERfect integrieren und die Updatefähigkeit von Anfang an berücksichtigen.
 
-Gefundenes Referenzprojekt: `firetvstick2k2-afk/Licence_Studio`, Branch `development`. Dessen README beschreibt TSL1-Lizenz-Tokens mit ECDSA P-256 / SHA256withECDSA, einem privaten Signaturschlüssel im Android Keystore und einem öffentlichen Verifikationsschlüssel. Das ist zunächst nur ein geprüfter Hinweis auf die vorhandene Architektur – **nicht ungeprüft als PEERfect-Spezifikation übernehmen**. Insbesondere muss geklärt werden, welche konkrete Key-Funktion der Nutzer meint und wie sie in PEERfects Vertrauensmodell passt.
+Gefundenes Referenzprojekt: `firetvstick2k2-afk/Licence_Studio`, Branch `development`. Das Licence-Studio-Handoff beschreibt TSL1-Lizenz-Tokens mit ECDSA P-256 / SHA256withECDSA. Die README ist beim Schlüssel-Speicherort nicht mehr aktuell: Das Handoff dokumentiert inzwischen ein wiederherstellbares EC-Schlüsselpaar, dessen privater Schlüssel lokal AES-256-GCM-verschlüsselt gespeichert wird (Backupformat `LSK2`, PBKDF2-HMAC-SHA256 mit 600.000 Iterationen). Dieser Lizenzschlüssel ist ausdrücklich getrennt vom Android-APK-Signaturschlüssel. Die Backup-/Restore- und Wiederherstellbarkeit müssen vor Produktivnutzung geprüft werden.
 
-Die vier vom Nutzer erwähnten GitHub Secrets für Key-/Update-Infrastruktur sind noch nicht verifiziert. Namen und Zweck aus den vorhandenen Projekt-Workflows ermitteln, nicht raten. Geheimnisse niemals in den Quellcode schreiben.
+Die vier GitHub Actions Secrets sind in den vorhandenen Workflows bestätigt:
+- `ANDROID_KEYSTORE_BASE64`
+- `ANDROID_KEYSTORE_PASSWORD`
+- `ANDROID_KEY_ALIAS`
+- `ANDROID_KEY_PASSWORD`
+
+Sie dienen ausschließlich der APK-Release-Signierung, nicht der TSL1-Lizenzsignierung. Der Workflow dekodiert den Keystore temporär, signiert die APK und entfernt die temporäre Datei. Secret-Werte bleiben in GitHub und werden weder im Chat angefordert noch ins Repository geschrieben. Ob PEERfect denselben APK-Keystore verwenden soll, ist noch zu entscheiden.
+
+**Schlüsselabweichung gefunden:** Das Licence-Studio-Handoff nennt einen öffentlichen Schlüssel-Kandidaten, der ausdrücklich nicht zum im Topf-Secret-Verifier eingebetteten Schlüssel passt. Der aktuelle Topf-Secret-Quellcode enthält wiederum einen konkreten X.509-Public-Key. Diese Diskrepanz darf nicht durch Raten oder stilles Austauschen behoben werden. Den Nutzer erst dann um den aktiven öffentlichen Schlüssel bitten, wenn PEERfects Verifier-Integration konkret vorbereitet wird. Niemals nach dem privaten Schlüssel fragen.
 
 ## 7. Updates
 
