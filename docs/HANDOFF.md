@@ -62,6 +62,29 @@ Die konkreten Chat-Funktionen und das Onboarding werden noch spezifiziert.
 - Ein App-Schalter soll den Hintergrund-Datenaustausch aktivieren/deaktivieren.
 - Offline-Geräte können ihre lokalen Dateien nicht bereitstellen. Es gibt keinen zentralen Ersatzspeicher.
 
+### Technische Richtung – Empfehlung, noch nicht endgültig festgelegt
+
+Als aussichtsreichste technische Basis wird **WebRTC mit RTCDataChannel** geprüft. WebRTC-DataChannels unterstützen beliebige binäre Daten; ICE hilft, direkte Verbindungswege zwischen Geräten zu finden. Die Signalisierung (z. B. HTTPS/WebSocket) tauscht nur Verbindungsangebote, Antworten und ICE-Kandidaten aus und überträgt keine Dateiinhalte.
+
+Für die verbindliche PEERfect-Vorgabe wäre die Konfiguration strikt:
+- STUN zur Ermittlung möglicher direkter Verbindungswege ist erlaubt.
+- **Kein TURN-Server**, keine Relay-Kandidaten und kein Relay-Fallback.
+- Wenn ICE keinen direkten Pfad aufbauen kann, wird der Transfer pausiert und später erneut versucht.
+- Die Identität des Gegenübers muss zusätzlich kryptografisch an den Verbindungsaufbau gebunden werden. Die Signalisierung darf nicht allein als Vertrauensinstanz gelten.
+- Dateiübertragung in eigenen, bestätigten Chunks mit Manifest, Integritätsprüfung und dauerhaft gespeichertem Resume-Status.
+
+WebRTC verschlüsselt den DataChannel-Transport mit DTLS. Das ersetzt jedoch nicht die notwendige Prüfung, ob tatsächlich das erwartete Familiengerät verbunden ist. Identitätsbindung und Berechtigungsprüfung werden deshalb als eigene Architekturschicht geplant.
+
+### Android-Hintergrundbetrieb – technische Einschränkung
+
+Android garantiert nicht, dass eine App dauerhaft im Hintergrund erreichbar bleibt. Aktive, vom Nutzer gestartete Übertragungen sollen über die dafür passende Android-Datenübertragungs-API bzw. einen zulässigen Foreground Service mit sichtbarer Benachrichtigung laufen. Die konkrete Service-Art und Wiederaufnahme-Strategie werden anhand der tatsächlichen Android-Zielversion festgelegt. Android 15+ begrenzt bestimmte Foreground-Service-Laufzeiten; Android 16 führt zusätzliche Quoten für Hintergrundjobs ein. Ein dauerhafter, unsichtbarer 24/7-P2P-Server darf daher nicht versprochen werden.
+
+Referenzen:
+- WebRTC Peer Connections / Signalisierung / ICE / DataChannels: https://webrtc.org/getting-started/peer-connections
+- Android Foreground-Service-Typen: https://developer.android.com/develop/background-work/services/fgs/service-types
+- Android Änderungen an Foreground Services (Android 15/16): https://developer.android.com/develop/background-work/services/fgs/changes
+- Android Optionen für Datentransfers im Hintergrund: https://developer.android.com/develop/background-work/background-tasks/data-transfer-options
+
 ## 6. Sicherheit, TSL1-Lizenzprüfung und Schlüssel
 
 - Etablierte, geprüfte Kryptografie verwenden; keine eigene Kryptografie erfinden.
@@ -127,8 +150,9 @@ Diese Muster sind Referenzen, keine bereits für PEERfect eingerichtete Updatefu
 
 ## 9. Nächste Schritte
 
-1. Technische Architektur für Android-App, Familienidentitäten, Einladungen und Signalisierung ausarbeiten.
-2. Direkte P2P-Verbindungstechnologie und Android-Hintergrundbetrieb anhand der verbindlichen Vorgabe „kein Relay, keine Cloud-Dateiablage“ festlegen.
+1. Architektur für Android-App, Familienidentitäten, Einladungen und Signalisierung ausarbeiten.
+2. WebRTC/RTCDataChannel als bevorzugte Option gegen Android-Bibliotheksreife, reine Direktverbindung (STUN, TURN aus) und Gerätekompatibilität prüfen; noch keine endgültige Festlegung.
+3. Android-Hintergrundbetrieb anhand der aktuellen Foreground-Service- und User-Initiated-Data-Transfer-Regeln konkret planen.
 3. Rechte-/Freigabemodell für Ordner und Dateien präzisieren (Vererbung, individuelle Ausnahmen, Widerruf und Löschverhalten).
 4. Paketname/Application ID vor dem ersten Android-Projektcommit festlegen.
 5. App-Grundgerüst und Projektstruktur planen und anschließend auf `development` anlegen, ohne automatisch Builds oder Actions auszulösen.
@@ -140,6 +164,6 @@ Diese Muster sind Referenzen, keine bereits für PEERfect eingerichtete Updatefu
 
 **Erledigt:** Repository geprüft; `development` angelegt; PEERfect-Konzept und feste P2P-Entscheidung dokumentiert; vier APK-Signierungs-Secrets in den Referenzprojekten verifiziert und vom Nutzer in PEERfect eingetragen; TSL1-Public-Key direkt aus Licence Studio erhalten, vom Nutzer bestätigt und Fingerprint unabhängig gegengeprüft; APK- und TSL1-Schlüssel klar voneinander abgegrenzt.
 
-**Offen:** Architekturentscheidungen für Identität/Einladung, direkte Verbindung und Berechtigungen; Paketname/Application ID; App-Grundgerüst; TSL1-Verifier-Implementierung; Update-/Release-Pipeline. Noch keine App-Implementierung, Builds oder Actions gestartet.
+**Offen:** WebRTC-Implementierungs-/Bibliothekswahl und finale P2P-Verbindungsarchitektur; Identität/Einladung und Berechtigungen; Android-Hintergrundbetrieb; Paketname/Application ID; App-Grundgerüst; TSL1-Verifier-Implementierung; Update-/Release-Pipeline. Noch keine App-Implementierung, Builds oder Actions gestartet.
 
 **Wichtig:** Dieses Dokument nach jedem größeren Arbeitsschritt aktualisieren, damit ein neuer Chat nahtlos fortsetzen kann.
