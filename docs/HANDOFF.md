@@ -263,14 +263,21 @@ Das vollständige Produktgrundmodell ist in [docs/FREIGABEN_UND_DATEIRECHTE.md](
 - Jeder Nutzer besitzt einen persönlichen lokalen Dateibereich; alles ist standardmäßig privat.
 - Freigaben erfolgen gezielt an ausgewählte Personen oder eine konkret ausgewählte Gruppe. „Alle freigeben“ gilt nur innerhalb des gewählten Kontexts.
 - Bei Gruppenfreigaben erhalten neue Mitglieder standardmäßig keinen automatischen Zugriff; eine ausdrückliche Option kann künftige Gruppenmitglieder einschließen.
-- Vier Rechte: Ansehen, Herunterladen, Hochladen, Löschen. Hochladen und Löschen sind standardmäßig deaktiviert.
+- Drei Empfängerrechte: Ansehen und Herunterladen sind standardmäßig erlaubt; Hochladen ist standardmäßig deaktiviert. Ein Löschrecht für Empfänger existiert grundsätzlich nicht – ausschließlich der Eigentümer darf eigene Originaldateien und Ordner löschen.
 - Ordnerrechte werden standardmäßig vererbt; individuelle Ausnahmen sind möglich, dürfen übergeordnete Grenzen aber nicht umgehen.
 - Fremde Freigaben dürfen nicht weitergeteilt werden. Gruppenrollen gewähren keinen Zugriff auf persönliche Dateien.
 - Uploads werden als neue Dateien direkt auf dem Gerät des Zielordner-Eigentümers gespeichert; kein stilles Überschreiben.
-- Löschen fremder Originale erfordert ausdrücklich erteiltes Recht und wird nach Möglichkeit über den Papierkorb abgesichert.
+- Empfänger können fremde Originaldateien und Ordner niemals löschen; diese Funktion wird weder angeboten noch technisch unterstützt. Nur der Eigentümer löscht eigene Originale.
 - Widerruf stoppt zukünftige Zugriffe, kann bereits heruntergeladene Kopien aber nicht zurückholen.
 - Transfers bleiben ausschließlich direkt, verschlüsselt und P2P; kein Cloudspeicher, kein TURN und kein Relay. Offline-Geräte führen zu wartenden/pausierten Transfers.
 
 **Offen:** Technische Protokolle für Berechtigungsprüfung, Gerätebindung, Widerruf und Wiederaufnahme; Android-Speicherstrategie; Papierkorb; UI-Details und konkrete WebRTC-Bibliothekswahl.
 
 **Noch nicht umgesetzt:** Keine App-Dateien oder Datenmodelle, keine Builds und keine GitHub Actions gestartet.
+
+
+## Ergänzung vom 14.12.2026 – Löschverbot für Empfänger
+
+Verbindliche Klarstellung des Nutzers: **Empfänger dürfen in PEERfect niemals Dateien oder Ordner des Eigentümers löschen.** Es gibt dafür keine Schaltfläche, kein Recht und keine technische Freigabemöglichkeit – auch nicht für Gruppenmitglieder oder Administratoren. Ausschließlich der Eigentümer kann eigene Originale löschen oder in den Papierkorb verschieben. Empfänger dürfen bei ausdrücklich erteilter Upload-Berechtigung Dateien in den dafür freigegebenen Upload-Ordner senden. Die Upload-Berechtigung erlaubt ausschließlich das Hinzufügen eigener Dateien und niemals das Ändern, Überschreiben oder Entfernen vorhandener Inhalte.
+
+Das Dateifreigabemodell hat damit drei Empfängerrechte: Ansehen, Herunterladen und optional Hochladen. Löschen ist eine alleinige Eigentümerfunktion und keine Empfängerberechtigung.
