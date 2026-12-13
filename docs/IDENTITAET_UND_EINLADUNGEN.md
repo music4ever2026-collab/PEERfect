@@ -1,139 +1,116 @@
-# PEERfect – Identitäten, Familienbeitritt und Gerätevertrauen
+# PEERfect – Einfaches Profil, Einladungen und technisches Gerätevertrauen
 
 **Stand:** 13.12.2026  
-**Status:** Architekturentwurf – konkrete Sicherheits- und UX-Entscheidungen vor Implementierung prüfen  
+**Status:** Produktvorgaben teilweise bestätigt; technische Umsetzung noch offen  
 **Arbeitsbranch:** `development`  
 **Android Application ID:** `de.vold3mort.peerfect`
 
-Dieses Dokument beschreibt einen Vorschlag für die Identitäts- und Einladungsarchitektur. Es trennt bereits feststehende Produktvorgaben von noch offenen Entscheidungen. Es ist ausdrücklich noch keine Implementierungsfreigabe.
+## 1. Leitgedanke
 
-## 1. Sicherheitsziele
+PEERfect soll ein unkomplizierter Messenger für Familie und Freunde sein. Die Nutzung darf nicht durch eine aufwendige Identitätsprüfung oder die Eingabe persönlicher Daten erschwert werden.
 
-- Es gibt keine öffentliche Benutzerliste und keine offene Familiensuche.
-- Familienmitgliedschaft entsteht ausschließlich durch eine gültige Einladung und einen nachvollziehbaren Beitritts-/Freigabeprozess.
-- Eine Telefonnummer oder E-Mail-Adresse allein darf niemals als Identitätsnachweis gelten.
-- Personenidentität und einzelne Geräte werden getrennt verwaltet.
-- Nachrichten- und Dateiberechtigungen werden an kryptografisch bestätigte Identitäten und aktive Geräte gebunden.
-- Ein widerrufenes Mitglied oder Gerät darf künftig keine neuen Inhalte abrufen oder neue Verbindungen aufbauen.
-- Bereits heruntergeladene oder zuvor entschlüsselte Kopien können durch einen Widerruf nicht zuverlässig zurückgerufen werden.
+**Für den sichtbaren Einstieg gilt:**
+- Nach der Installation muss der Nutzer genau einen Namen eingeben.
+- Der Name darf Klarname oder frei gewählter Nickname sein.
+- Profilfoto ist freiwillig.
+- Weitere Profilangaben sind freiwillig.
+- Keine Pflichtangabe von Telefonnummer, E-Mail-Adresse, Geburtsdatum, Anschrift oder Klarnamen.
+- Keine öffentliche Benutzer- oder Familiensuche.
+- Kontakte kommen über Einladungen in PEERfect.
 
-## 2. Getrennte Identitätsebenen
+Die Anmeldung soll anonym bzw. pseudonym möglich sein. Andere Nutzer müssen keine privaten Kontaktdaten erfahren. Ein Anzeigename ist keine verifizierte bürgerliche Identität.
 
-### Familienbereich
-- Eindeutige, zufällig erzeugte Family-ID.
-- Enthält die Mitgliedschaften, Rollen und Freigaberegeln einer privaten Familie.
-- Keine öffentliche Auffindbarkeit anhand des Familiennamens.
-- Ein Familienname ist reine Anzeigeinformation und kein Sicherheitsmerkmal.
+## 2. Familie und Freunde – kein starrer Familienkreis
 
-### Person
-- Eindeutige, zufällig erzeugte Personen-ID.
-- Eigene kryptografische Identität mit öffentlichem Identitätsschlüssel.
-- Anzeigename und optionale Kontaktinformationen sind veränderbare Profildaten, keine Identitätsbeweise.
-- Eine Person kann mehrere zugelassene Geräte besitzen.
+PEERfect ist nicht auf einen geschlossenen Familienverbund beschränkt. Einladungen dürfen auch über den engeren Familienkreis hinausgehen.
 
-### Gerät
-- Jedes Smartphone/Tablet erhält eine eigene Geräte-ID und ein eigenes kryptografisches Schlüsselpaar.
-- Private Geräteschlüssel werden, soweit vom Gerät unterstützt, hardwaregeschützt über Android Keystore verwaltet und nicht im Klartext exportiert.
-- Ein Gerät muss einer bereits bestätigten Person zugeordnet und ausdrücklich zugelassen sein.
-- Verbindungen und Berechtigungsprüfungen müssen sowohl die Person als auch das konkrete Gerät berücksichtigen.
+**Beispiel:** Die Ehefrau eines Nutzers kann selbst eine Freundin zu PEERfect einladen. Diese Freundin kann anschließend – entsprechend den Freigabe- und Gruppenregeln – mit den eingeladenen Personen kommunizieren.
 
-Die endgültige Wahl von Schlüsseltypen, Signaturformaten, Rotation und Wiederherstellung ist vor der Implementierung anhand etablierter Bibliotheken und Android-Unterstützung festzulegen. Keine Eigenentwicklung kryptografischer Verfahren.
+Produktvorgabe:
+- Einladungen sollen nicht ausschließlich einem zentralen Familienverwalter vorbehalten sein.
+- Ein normales Mitglied soll andere Personen einladen können.
+- Eingeladene Personen entscheiden selbst, welchen Namen sie verwenden und ob sie ein Profilfoto hinzufügen.
+- Die konkrete Einladung bestimmt, in welchen Chat, Kontaktkreis oder welche Gruppe die eingeladene Person aufgenommen wird. Eine Einladung darf nicht automatisch Zugriff auf sämtliche privaten Chats oder Dateien des Einladenden bzw. anderer Mitglieder gewähren.
+- Es gibt keine automatische globale Sichtbarkeit aller PEERfect-Nutzer.
 
-## 3. Erststart und Familiengründung – Vorschlag
+Die genaue UX – persönlicher Kontakt, Gruppenbeitritt oder beides – wird in der Chat- und Gruppenplanung konkretisiert.
 
-1. Nutzer installiert PEERfect und startet die Ersteinrichtung.
-2. App erzeugt lokal die Identität und das erste Geräteschlüsselpaar.
-3. Nutzer legt einen Anzeigenamen fest.
-4. Nutzer erstellt einen neuen Familienbereich. Dieses erste Konto wird zunächst als **Familienverwalter** geführt.
-5. Die App zeigt einen einmaligen Einladungsweg an, über den weitere Familienmitglieder beitreten können.
-6. Vor Freigabe des neuen Mitglieds wird dessen Identität bzw. Geräte-Fingerabdruck für den Verwalter nachvollziehbar angezeigt und bestätigt.
+## 3. Unsichtbare technische Identität – keine Hürde für Nutzer
 
-Die Rolle des ersten Familienverwalters ist ein Vorschlag. Regeln für mehrere Verwalter, Übergabe und Wiederherstellung müssen noch festgelegt werden.
+Auch wenn Nutzer keine persönlichen Daten angeben müssen, benötigt die App intern technische Kennungen und kryptografische Schlüssel, um Geräte sicher zuzuordnen und unberechtigte Verbindungen abzuwehren.
 
-## 4. Einladung und Beitritt – sicherer Ablauf als Zielbild
+Diese Technik soll im Hintergrund bleiben:
+- Zufällige interne Nutzer-ID, nicht aus Name oder Kontaktdaten abgeleitet.
+- Eigene Geräte-ID pro Installation/Gerät.
+- Kryptografische Schlüssel für sichere Verbindungen und Ende-zu-Ende-Schutz.
+- Private Schlüssel bleiben auf dem Gerät und werden über geeignete Android-Sicherheitsfunktionen geschützt.
+- Keine Eingabe oder Anzeige von Schlüsselmaterial im normalen Anmeldeablauf.
+- Keine Telefonnummer oder E-Mail-Adresse als Voraussetzung für die Identität.
+- Einladungen und Beitritte müssen kryptografisch gegen Manipulation und unberechtigte Nutzung abgesichert sein.
 
-Bevorzugter UX-Entwurf: QR-Code plus alternativ manuell eingebbarer Kurzcode.
+Diese internen Kennungen sind keine Pflicht-Profilfelder und machen aus dem Nutzer keine öffentlich identifizierbare Person.
 
-- Ein Verwalter erstellt eine Einladung für genau einen Familienbereich.
-- Die Einladung enthält einen kryptografisch zufälligen, ausreichend langen Einmal-Token. Der Token wird nicht aus Familienname, Telefonnummer oder fortlaufender ID abgeleitet.
-- Serverseitig wird möglichst nur ein sicherer Hash des Tokens zur Prüfung gespeichert.
-- Einladung ist zeitlich begrenzt, nur einmal verwendbar und kann vom Verwalter vor Verwendung widerrufen werden.
-- Die Einladung ist an den vorgesehenen Beitrittsvorgang gebunden; sie darf nicht als dauerhaftes Familienpasswort funktionieren.
-- Nach dem Scan bzw. der Codeeingabe erzeugt das neue Gerät seine eigene Identität und sendet einen Beitrittsantrag.
-- Der Verwalter sieht den Anzeigenamen und eine eindeutige Geräte-/Identitätsprüfung und bestätigt oder lehnt den Antrag ab.
-- Erst nach ausdrücklicher Freigabe wird die Mitgliedschaft aktiv und das Gerät erhält die notwendigen Berechtigungen.
-- Ein abgelaufener, bereits benutzter oder widerrufener Token wird abgewiesen.
+## 4. Einfacher Erststart – bestätigter Produktwunsch
 
-Der QR-Code/Kurzcode ist nur der Einstieg in den Beitrittsprozess. Er ersetzt nicht die kryptografische Identitätsprüfung und darf allein keine dauerhafte Berechtigung erteilen.
+1. PEERfect installieren und öffnen.
+2. Einen Anzeigenamen eingeben (Pflicht).
+3. Optional Profilfoto hinzufügen.
+4. Messenger öffnen und Kontakte per Einladung hinzufügen bzw. einer Einladung folgen.
 
-## 5. Geräte hinzufügen, verlieren und widerrufen
+Keine Pflicht-Familiengründung, kein Ausfüllen eines persönlichen Profils und keine Verifikation über Telefonnummer oder E-Mail-Adresse.
 
-### Neues Gerät einer bekannten Person
-- Neues Gerät erzeugt ein eigenes Schlüsselpaar.
-- Ein bereits zugelassenes Gerät oder ein definierter Wiederherstellungsprozess bestätigt das neue Gerät.
-- Das neue Gerät erhält eine eigene Geräte-ID; es übernimmt nicht einfach den privaten Schlüssel eines alten Geräts.
-- Jede Gerätefreigabe wird protokolliert und ist widerrufbar.
+## 5. Einladungen – Zielbild
 
-### Verlorenes oder ausgetauschtes Gerät
-- Familienverwalter bzw. berechtigte Person kann das konkrete Gerät sperren.
-- Gesperrte Geräte dürfen keine neuen Signalisierungs- oder P2P-Sitzungen autorisieren.
-- Schlüssel und Sitzungstokens dieses Geräts werden serverseitig bzw. bei den Peers als widerrufen behandelt.
-- Bereits lokal gespeicherte Dateien und bereits erstellte Kopien können nicht fern gelöscht werden.
+Einladungen sollen leicht teilbar sein, zum Beispiel über QR-Code oder einen sicheren Einladungslink.
 
-### Person verlässt die Familie
-- Mitgliedschaft wird deaktiviert und alle zugehörigen Geräte werden für den Familienbereich widerrufen.
-- Neue Nachrichten, Freigaben und Dateiübertragungen werden verweigert.
-- Bereits erhaltene Inhalte bleiben außerhalb der technischen Rückrufmöglichkeit.
+Sicherheitsanforderungen:
+- Einladung enthält einen kryptografisch zufälligen, ausreichend starken Token.
+- Token ist zeitlich begrenzt und widerrufbar.
+- Einmalige oder ausdrücklich begrenzte Verwendung; die genaue Regel wird je Einladungsart festgelegt.
+- Serverseitig möglichst nur ein sicherer Token-Hash.
+- Einladung darf keine dauerhafte universelle Zugangsberechtigung sein.
+- Beitritt ordnet die eingeladene Person nur dem vorgesehenen Kontakt-/Gruppenkontext zu.
+- Einladungen dürfen keine bestehenden privaten Chats, Dateien oder Freigaben offenlegen.
+- Keine öffentliche Suche nach Nutzern anhand von Namen.
 
-## 6. Rollenmodell – vorläufiger Vorschlag
+## 6. Geräte und Verlust
 
-| Rolle | Vorgesehene Aufgabe |
-|---|---|
-| Familienverwalter | Einladungen erstellen/widerrufen, Mitglieder und Geräte verwalten, Verwalterrechte vergeben |
-| Mitglied | Chats nutzen und Inhalte gemäß den jeweiligen Freigaben verwenden |
+- Jedes Gerät erhält eine eigene interne Geräte-ID und eigene Geräteschlüssel.
+- Ein Gerätewechsel darf nicht dazu führen, dass ein privater Schlüssel ungeschützt kopiert wird.
+- Verlorene Geräte müssen sperrbar sein.
+- Ein gesperrtes Gerät darf keine neuen Sitzungen oder Zugriffe erhalten.
+- Wiederherstellung und Hinzufügen eines weiteren Geräts müssen möglichst einfach sein, dürfen aber keine kryptografische Hintertür schaffen.
+- Bereits heruntergeladene oder gespeicherte Inhalte können nicht zuverlässig fern gelöscht werden.
 
-Wichtig: Die Rolle als Familienverwalter darf nicht automatisch bedeuten, dass private Chats oder nicht freigegebene Dateien anderer Mitglieder lesbar sind. Familienverwaltung und Inhaltszugriff sind getrennte Berechtigungsbereiche.
+## 7. Privatsphäre und Grenzen der Anonymität
 
-Ob mehrere Verwalter möglich sind, wie ein Verwalter ersetzt wird und welche Rechte Kinder-/Unterkonten benötigen, bleibt offen.
+PEERfect soll gegenüber anderen Nutzern pseudonyme Nutzung ermöglichen: Nickname statt Klarname, keine Pflicht-Kontaktdaten und kein öffentliches Verzeichnis.
 
-## 7. Signalisierungsdienst und Metadaten
+Technisch notwendige Verbindungs- und Sicherheitsmetadaten können je nach späterem Serverdesign dennoch anfallen. Vor der Implementierung muss transparent festgelegt werden, welche minimalen Daten ein Signalisierungsdienst verarbeitet und wie lange sie gespeichert werden. Daher keine pauschale Behauptung vollständiger Anonymität gegenüber dem Betreiber oder der Netzwerkinfrastruktur.
 
-Der Signalisierungsdienst vermittelt ausschließlich die für Verbindungsaufbau und Mitgliedschaft nötigen Informationen. Er ist kein Vertrauensanker für die Identität und kein Speicher für Datei- oder Nachrichteninhalte.
+## 8. Noch offene technische Entscheidungen
 
-Vor Implementierung festzulegen:
-- welche minimalen Konten-/Geräte-/Familienmetadaten der Dienst benötigt,
-- wie diese Daten authentifiziert und gegen Manipulation geschützt werden,
-- wie lange Einladungen, Verbindungsinformationen und technische Protokolle bestehen bleiben,
-- wie der Dienst gegen Enumeration, Token-Raten und unberechtigte Beitrittsversuche geschützt wird.
-
-Keine öffentliche Familien- oder Benutzersuche. Keine Dateiübertragung über den Signalisierungsdienst; die festgelegte Direkt-P2P-Regel bleibt bestehen.
-
-## 8. Noch offene Entscheidungen
-
-1. **Wiederherstellung:** Wie kann ein Nutzer nach Verlust aller Geräte seine Person wiederherstellen, ohne eine Hintertür in die Ende-zu-Ende-Verschlüsselung einzubauen? Optionen wie Recovery-Code, offline verwahrter Wiederherstellungsschlüssel oder bestätigte Geräteübertragung sind zu prüfen.
-2. **Verwaltermodell:** Nur ein Verwalter oder mehrere? Wie wird ein Verwalter ersetzt?
-3. **Einladungsfreigabe:** Soll ein Einladungsantrag immer vom Verwalter bestätigt werden, oder darf eine Einladung bereits eine eng begrenzte Vorabfreigabe enthalten?
-4. **Mitgliedschaft:** Darf eine Person mehreren Familienbereichen angehören?
-5. **Kinder-/Unterkonten:** Werden sie als eigenständige Personen mit eingeschränkten Rechten oder als verwaltete Profile modelliert?
-6. **Serverbetrieb:** Wer betreibt den Signalisierungsdienst und welche minimalen Metadaten sind akzeptabel?
-
-Diese Punkte dürfen nicht stillschweigend durch die Implementierung entschieden werden.
+1. Wie können Nutzer neue Geräte hinzufügen oder nach Verlust wieder Zugang erhalten, ohne persönliche Pflichtdaten zu verlangen?
+2. Wie sehen Einladungslink, QR-Code, Ablaufzeit und Widerruf konkret aus?
+3. Wird ein Kontakt nach Einladung zunächst als Einzelkontakt angelegt, oder kann die Einladung direkt in eine Gruppe führen?
+4. Welche Informationen sieht der Einladende vor und nach Annahme der Einladung?
+5. Welche minimalen Metadaten benötigt der Signalisierungsdienst?
 
 ## 9. Nicht-Ziele
 
+- Keine Pflicht-Klarnamen.
+- Keine Pflicht-Telefonnummer oder E-Mail-Adresse.
+- Kein Pflicht-Profilfoto.
 - Keine öffentliche Benutzer- oder Familiensuche.
-- Keine Anmeldung allein über Telefonnummer oder E-Mail.
-- Kein gemeinsames Familienpasswort als Ersatz für Geräteidentitäten.
-- Keine unbestätigten Geräte.
-- Kein automatischer Relay-Fallback für Dateiübertragungen.
-- Kein Zugriff des Familienverwalters auf private Inhalte allein aufgrund seiner Verwaltungsrolle.
-- Keine Behauptung, dass Widerruf bereits heruntergeladene Inhalte löscht.
+- Kein zentraler Familienverwalter als zwingende Hürde für jede Einladung.
+- Keine Offenlegung privater Chats oder Dateien allein durch Annahme einer Einladung.
+- Keine Behauptung vollständiger Anonymität gegenüber technischer Infrastruktur.
 
-## 10. Implementierungsreihenfolge nach Freigabe
+## 10. Nächste Umsetzungsschritte nach Architekturfreigabe
 
-1. Bedrohungsmodell und Wiederherstellungsentscheidung abschließen.
-2. Identitäts- und Geräteschlüsselmodell anhand etablierter Kryptobibliotheken festlegen.
-3. Einladungsformat, Token-Lebenszyklus und Freigabeprotokoll spezifizieren.
-4. Mitgliedschafts- und Rollenberechtigungen definieren.
-5. Signalisierungs-API und minimale Metadaten spezifizieren.
+1. Kontakt- und Gruppenmodell einschließlich Einladungen ausarbeiten.
+2. Minimal erforderliche interne Nutzer-/Gerätekennungen definieren.
+3. Sichere Einladungslinks und Beitrittsablauf spezifizieren.
+4. Gerätesicherung, Gerätewechsel und Wiederherstellung planen.
+5. Signalisierungsdienst auf minimale Metadaten begrenzen.
 6. Erst danach Datenmodelle und Android-Implementierung anlegen.
