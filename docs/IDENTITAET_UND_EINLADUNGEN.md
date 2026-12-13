@@ -121,7 +121,7 @@ Technisch notwendige Verbindungs- und Sicherheitsmetadaten können je nach spät
 1. Wie können Nutzer neue Geräte hinzufügen oder nach Verlust wieder Zugang erhalten, ohne persönliche Pflichtdaten zu verlangen?
 2. Welche Regeln gelten für Namenssuche (Teilstrings, exakte Treffer, Missbrauchsschutz und Namenswechsel)?
 3. Welche Informationen zeigt ein Nutzer-Suchergebnis vor Annahme einer Freundschaftsanfrage?
-4. Das einfache Gruppenrechte-UI und die Inhaberübergabe bei Austritt konzeptionell abschließen und mit dem Chat- und Dateifreigabemodell abgleichen.
+4. Gruppenrechte-UI konkretisieren und den festgelegten Inhaberübergabeablauf mit dem Chat- und Dateifreigabemodell abgleichen.
 5. Welche Informationen zeigt die Suche zu öffentlichen Gruppen?
 6. Wie sehen Einladungslink, QR-Code, Ablaufzeit und Widerruf konkret aus?
 7. Welche minimalen Metadaten benötigt der Signalisierungsdienst?
