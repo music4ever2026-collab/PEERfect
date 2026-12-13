@@ -378,3 +378,25 @@ Diese Entscheidung hat Vorrang vor allen älteren Abschnitten dieses Handoffs, d
 7. Wie wird die Diagnose implementiert, ohne unnötige Netzwerkdaten zu sammeln?
 
 **Status:** Architekturentscheidung und Kontakt-Einladungsprinzip bestätigt; Protokoll, Offline-Verhalten, Gruppenverteilung, Schlüsselverwaltung und Verbindungsdiagnose noch offen. Keine App-Implementierung, Builds oder GitHub Actions gestartet.
+
+
+## Verbindliche Ergänzung vom 14.12.2026 – drei gleichberechtigte Kontaktwege
+
+Der Nutzer hat festgelegt, dass PEERfect alle drei folgenden Möglichkeiten zum Hinzufügen eines Kontakts anbieten soll. Sie stehen gleichberechtigt zur Wahl; der Nutzer entscheidet je nach Situation selbst.
+
+1. **QR-Code – persönlicher Kontakt vor Ort:** Eine Person zeigt ihren persönlichen Kontakteinladungs-QR-Code, die andere scannt ihn. Der QR-Code überträgt die für die Einladung und den kryptografischen Erstkontakt benötigten Daten. Das Scannen allein begründet keine Freundschaft. Die empfangende Person prüft die angezeigte Kontaktanfrage und nimmt sie ausdrücklich an oder lehnt sie ab.
+2. **Einladungslink – Kontakt auf Distanz:** Ein persönlicher Kontakteinladungslink kann über einen selbst gewählten externen Kanal geteilt werden, beispielsweise E-Mail oder einen anderen Messenger. Beim Öffnen zeigt PEERfect die Kontaktanfrage; auch hier entsteht eine Freundschaft ausschließlich nach ausdrücklicher Annahme. Der externe Kanal dient nur dem Teilen des Einladungspakets, niemals als PEERfect-Nachrichten-, Datei- oder Relay-Dienst.
+3. **Lokale Geräteerkennung – Geräte in der Nähe:** PEERfect kann nach anderen PEERfect-Geräten in der lokalen Umgebung suchen, beispielsweise im selben WLAN oder – sofern Android-Gerät, Berechtigungen und Implementierung es zulassen – über Bluetooth/Nearby-Verfahren. Der Nutzer wählt das gewünschte Gerät aus. Beide Seiten müssen den Kontakt-/Kopplungsvorgang bewusst bestätigen; bloße Sichtbarkeit in der Gerätesuche erzeugt keine Freundschaft.
+
+**Gemeinsame Sicherheits- und Architekturregeln:**
+- Alle drei Wege sind nur alternative Wege zum Anbahnen eines Kontakts. Für jeden Weg gelten dieselbe kryptografische Identitätsprüfung und dieselbe ausdrückliche Annahme/Ablehnung.
+- Keine automatische Freundschaft, keine automatische Gruppenmitgliedschaft und keine Freigabe privater Chats oder Dateien.
+- Keine PEERfect-Zentralserver, kein zentrales Verzeichnis, keine zentrale Signalisierung, kein TURN-/Relay-Dienst und kein Cloud-Zwischenspeicher.
+- Nach dem Austausch der notwendigen Einladungs- und Verbindungsdaten versuchen die Apps eine direkte, verschlüsselte App-zu-App-Verbindung. Ist das Gegenüber offline oder technisch nicht direkt erreichbar, wird nicht über einen Server ausgewichen. PEERfect zeigt den Status verständlich an und kann die Verbindung später erneut versuchen, sobald die Geräte wieder erreichbar sind.
+- QR-Code und lokale Erkennung sind besonders für Begegnungen vor Ort gedacht. Der Einladungslink ist besonders für räumlich getrennte Personen gedacht. Keine Methode garantiert eine erfolgreiche Internetverbindung: NAT, Carrier-Grade-NAT, Firewalls, VPNs, wechselnde Netzwerkadressen und Android-Hintergrundbeschränkungen können direkte Verbindungen verhindern.
+- Die lokale Geräteerkennung ist vor Implementierung auf Android hinsichtlich WLAN-/Bluetooth-Berechtigungen, Betriebssystemversionen, Energieverbrauch und tatsächlicher Gerätekompatibilität zu prüfen.
+- Der persönliche Einladungslink/QR darf die Einstellung „Für niemanden sichtbar“ nicht stillschweigend umgehen. Die gesonderte Frage, ob und wie ein Nutzer trotz dieser Einstellung einen einzelnen Einladungstoken bewusst aktiv freigeben kann, bleibt weiterhin offen und muss separat entschieden werden.
+
+**UI-Vorschlag:** Auf der Kontaktseite werden drei verständlich beschriftete Aktionen angeboten: „Per QR-Code verbinden“, „Einladungslink teilen“ und „Geräte in der Nähe finden“. Jede Aktion erhält eine kurze Erklärung, wann sie sinnvoll ist. Keine der drei Optionen wird als technisch zuverlässiger oder garantiert erfolgreich dargestellt, bevor sie praktisch getestet wurde.
+
+**Status:** Produktentscheidung für alle drei gleichberechtigten Kontaktwege samt Grundverhalten bestätigt. Konkrete Android-Verfahren, Handshake-/Verbindungsprotokoll, Offline-Verhalten und Sicherheitsprüfung bleiben technische Prüfaufgaben. Keine App-Implementierung, Builds oder GitHub Actions gestartet.
