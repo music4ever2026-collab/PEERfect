@@ -253,3 +253,24 @@ Als Standard zählt Ivy Verstöße je Mitglied innerhalb eines rollierenden 24-S
 **Wichtig:** Ivy ist eine Unterstützung, kein autonomer Gruppenrichter. Ein endgültiger Ausschluss bleibt immer eine menschliche Entscheidung durch Inhaber/Administratoren.
 
 **Status:** Produktgrundmodell und gewünschtes Verhalten festgelegt; UI, technische Architektur, Erkennungsqualität, Datenschutzdetails und Umsetzung bleiben offen. Noch keine App-Implementierung, Builds oder GitHub Actions gestartet.
+
+
+## Ergänzung vom 14.12.2026 – Dateifreigaben und Ordnerrechte
+
+Das vollständige Produktgrundmodell ist in [docs/FREIGABEN_UND_DATEIRECHTE.md](FREIGABEN_UND_DATEIRECHTE.md) dokumentiert.
+
+**Festgelegt:**
+- Jeder Nutzer besitzt einen persönlichen lokalen Dateibereich; alles ist standardmäßig privat.
+- Freigaben erfolgen gezielt an ausgewählte Personen oder eine konkret ausgewählte Gruppe. „Alle freigeben“ gilt nur innerhalb des gewählten Kontexts.
+- Bei Gruppenfreigaben erhalten neue Mitglieder standardmäßig keinen automatischen Zugriff; eine ausdrückliche Option kann künftige Gruppenmitglieder einschließen.
+- Vier Rechte: Ansehen, Herunterladen, Hochladen, Löschen. Hochladen und Löschen sind standardmäßig deaktiviert.
+- Ordnerrechte werden standardmäßig vererbt; individuelle Ausnahmen sind möglich, dürfen übergeordnete Grenzen aber nicht umgehen.
+- Fremde Freigaben dürfen nicht weitergeteilt werden. Gruppenrollen gewähren keinen Zugriff auf persönliche Dateien.
+- Uploads werden als neue Dateien direkt auf dem Gerät des Zielordner-Eigentümers gespeichert; kein stilles Überschreiben.
+- Löschen fremder Originale erfordert ausdrücklich erteiltes Recht und wird nach Möglichkeit über den Papierkorb abgesichert.
+- Widerruf stoppt zukünftige Zugriffe, kann bereits heruntergeladene Kopien aber nicht zurückholen.
+- Transfers bleiben ausschließlich direkt, verschlüsselt und P2P; kein Cloudspeicher, kein TURN und kein Relay. Offline-Geräte führen zu wartenden/pausierten Transfers.
+
+**Offen:** Technische Protokolle für Berechtigungsprüfung, Gerätebindung, Widerruf und Wiederaufnahme; Android-Speicherstrategie; Papierkorb; UI-Details und konkrete WebRTC-Bibliothekswahl.
+
+**Noch nicht umgesetzt:** Keine App-Dateien oder Datenmodelle, keine Builds und keine GitHub Actions gestartet.
