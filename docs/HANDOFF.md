@@ -510,3 +510,20 @@ Die neueste Nutzerentscheidung ersetzt sämtliche älteren Statusformulierungen 
 - Es gibt keine automatische oder manuelle Offline-Anzeige. PEERfect behauptet nicht, ein Gerät sei offline, nur weil es nicht antwortet.
 
 Diese Regel ist für UI, Datenmodell, Ping-Protokoll, Diagnoseassistent, Chat-/Kontaktlisten und alle künftigen Dokumente verbindlich. Ältere Erwähnungen von „Offline“ sind überholt und dürfen nicht als Produktanforderung umgesetzt werden.
+
+
+## Ergänzung vom 14.12.2026 – technische Architektur des PEERfect-Pings
+
+Der Architekturentwurf ist in [docs/TECHNISCHE_ARCHITEKTUR_PEERFECT_PING.md](TECHNISCHE_ARCHITEKTUR_PEERFECT_PING.md) dokumentiert.
+
+**Planungsstand:**
+- Schichtenmodell aus Kontakt-/Geräteidentität, direkter Discovery, verschlüsseltem und gegenseitig authentisiertem Transport sowie Ping-Nachrichtenlogik.
+- Lokale Discovery über NSD/DNS-SD/mDNS; Bluetooth als Nähe-Alternative; Internetverbindungen nur bei bekanntem, aktuellem und direkt erreichbarem Endpunkt. Kein universeller Discovery-Dienst.
+- TLS 1.3 mit gegenseitiger Geräteauthentisierung und Bindung an bestätigte PEERfect-Geräteschlüssel ist ein Prüf-Kandidat, noch keine Bibliotheks-/Protokollfreigabe.
+- Ping-Anfragen benötigen Anfragekennung/Nonce, Zielgerätekennung und Gültigkeitsgrenze. Antworten müssen an die bestätigte Geräteidentität gebunden, frisch und gegen Replay geschützt sein.
+- Erlaubte Statuswerte ausschließlich Online, Beschäftigt und Unbekannt. „Als Offline anzeigen“ antwortet mit Unbekannt; keine Antwort, Timeout, veralteter Endpunkt oder ungültige Antwort bleiben ebenfalls Unbekannt.
+- Android 16 und kommende lokale Netzwerkberechtigungen müssen beim lokalen Discovery-Design berücksichtigt werden.
+
+**Offen:** Bibliothekswahl, Transportauthentisierung, Endpunktaktualisierung ohne Infrastruktur, Android-Hintergrundbetrieb und Intervall-/Backoff-Regeln. Der Entwurf ist keine Implementierung und keine Garantie globaler Erreichbarkeit.
+
+**Status:** Architekturentwurf angelegt. Keine App-Implementierung, Builds oder GitHub Actions gestartet.
