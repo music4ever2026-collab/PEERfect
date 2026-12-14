@@ -432,3 +432,23 @@ Geplant ist eine optionale Funktion **„Automatische Antworten mit Ivy“**. Je
 Details: [docs/STATUS_UND_AUTOMATISCHE_ANTWORTEN.md](STATUS_UND_AUTOMATISCHE_ANTWORTEN.md)
 
 **Status:** Produktgrundidee für Anwesenheitsstatus, persönliche Statusnachrichten und selbst verfasste Ivy-Antworten aufgenommen. Detailregeln und technische Android-Umsetzung offen. Keine App-Implementierung, Builds oder GitHub Actions gestartet.
+
+
+## Ergänzung vom 14.12.2026 – Benachrichtigungen und Anrufe
+
+Das Konzept ist in [docs/BENACHRICHTIGUNGEN_UND_ANRUFE.md](BENACHRICHTIGUNGEN_UND_ANRUFE.md) ausgearbeitet.
+
+Verbindliche Planungsrichtung:
+- Benachrichtigungen werden für Einzelchats, Gruppen, gezielte Erwähnungen, Anrufe, verpasste Anrufe und wichtige Sicherheitsereignisse getrennt behandelt.
+- Nutzer erhalten globale Einstellungen für Ton, Vibration, Nachrichtenvorschau und Nicht-stören sowie einfache Einstellungen pro Kontakt/Gruppe.
+- Stummschalten ist keine Blockierung. Blockieren bleibt eine getrennte Sicherheitsfunktion.
+- „Beschäftigt“ blockiert nicht automatisch Nachrichten oder Anrufe. „Als Offline anzeigen“ verbirgt Online-/Zuletzt-online-Informationen, ist aber keine Blockierung.
+- Erste Anruf-Ausbaustufe: direkte 1:1-Sprachanrufe. Video- und Gruppenanrufe sind spätere Ausbaustufen.
+- Anrufe erhalten Annehmen/Ablehnen, Mikrofon stummschalten, Lautsprecher/Bluetooth-Audio, Beenden, Anrufverlauf und Rückruf.
+- Keine automatische Gesprächsaufzeichnung, kein Medienrelay, kein TURN und keine Cloud-Zwischenspeicherung.
+- Ivy-Autoantworten nehmen niemals automatisch Anrufe an oder lehnen sie ab.
+- Die Android-Systemregeln für Benachrichtigungen und Berechtigungen werden respektiert.
+
+**Wichtige technische Grenze:** Ohne zentralen Push-/Signalisierungsdienst kann PEERfect ein ausgeschaltetes, vollständig beendetes oder nicht direkt erreichbares Gerät nicht zuverlässig aus der Ferne wecken. Sofortige Zustellung/Anrufbarkeit darf nicht versprochen werden. Direkte Verbindungsstrategie und Android-Hintergrundverhalten müssen vor Implementierung praktisch validiert werden. Wenn keine direkte Verbindung möglich ist, gibt es keinen Relay-Fallback.
+
+**Status:** Produktumfang und empfohlene erste Ausbaustufe dokumentiert; Protokoll, Hintergrundverhalten und Android-Konformität bleiben technische Prüfaufgaben. Keine App-Implementierung, Builds oder GitHub Actions gestartet.
