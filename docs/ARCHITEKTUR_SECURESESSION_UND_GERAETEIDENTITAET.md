@@ -1,0 +1,410 @@
+# PEERfect – Sicherheitsarchitektur der SecureSession
+
+**Stand:** 14.12.2026  
+**Arbeitsbranch:** `development`  
+**Status:** Architekturentwurf und technische Recherche; keine Implementierung, keine Builds, keine GitHub Actions.  
+**Geltungsbereich:** Geräteidentität, gegenseitige Authentisierung, TLS 1.3, Android Keystore, Schlüsselwechsel/Widerruf, Replay-Schutz, Sitzungswiederaufnahme und Bedrohungsmodell.
+
+---
+
+## 1. Ziel und verbindliche Systemgrenzen
+
+Die `SecureSession` ist die einzige Sicherheitsgrenze zwischen einem direkten Transportadapter und den PEERfect-Funktionen. Ping, Einzelchat, Gruppenkommunikation, Anrufe und Dateiübertragung dürfen ausschließlich über eine vollständig authentisierte SecureSession auf Anwendungsdaten zugreifen.
+
+Verbindliche Vorgaben:
+
+- Direkte App-to-App-Verbindung zwischen den beteiligten PEERfect-Geräten.
+- Kein zentraler PEERfect-Server, kein Kontakt-/Namensverzeichnis, kein zentraler Signalisierungsdienst.
+- Kein STUN, TURN, Relay, Cloud-Fallback, Rendezvous, DHT oder Bootstrap-Dienst.
+- Keine automatische Vertrauensübernahme aus IP-Adresse, Port, Gerätename, mDNS/NSD, WLAN, Wi-Fi Direct oder Bluetooth.
+- Keine selbst entwickelte Kryptografie und keine beliebigen Zertifikate.
+- Bei fehlender direkter Route warten; Nachrichten und Transferzustände bleiben lokal geschützt.
+- Ein anderer direkter Transport darf erst nach vollständiger neuer Authentisierung übernehmen.
+- Keine Builds oder GitHub Actions im Rahmen dieser Konzeptarbeit.
+
+**Wichtige technische Grenze:** Ohne zentrale oder anderweitige erreichbare Widerrufsinfrastruktur kann eine Widerrufsinformation nicht sofort alle gerade offline befindlichen Kontakte erreichen. PEERfect kann lokal sofort sperren und Widerrufe signiert bei der nächsten direkten Verbindung verteilen; eine globale Echtzeit-Widerrufsgarantie wäre unter den Vorgaben falsch.
+
+---
+
+## 2. Begriffe und Identitätsmodell
+
+Die Identität wird in drei Ebenen getrennt:
+
+1. **PEERfect-Profilidentität:** Eine zufällige, interne Kennung für das logische Nutzerprofil. Sie ist kein Beweis und kein öffentliches Suchmerkmal.
+2. **Geräteidentität:** Jedes installierte PEERfect-Gerät besitzt eine eigene zufällige Geräte-ID und ein eigenes kryptografisches Schlüsselpaar.
+3. **Kontaktvertrauen:** Das lokale Gerät speichert explizit bestätigte Profil-/Gerätekennungen, öffentliche Schlüssel, Schlüsselversionen, Fingerprints, Freigabestatus und Widerrufsinformationen.
+
+Eine Geräte-ID wird zufällig und unabhängig vom Anzeigenamen, der IP-Adresse und der Bluetooth-Adresse erzeugt. Der öffentliche Schlüssel-Fingerprint ist der kryptografische Identitätsanker. Eine Geräte-ID allein ist nicht vertrauenswürdig.
+
+### Mehrere Geräte pro Nutzer
+
+Für die erste sichere Ausbaustufe wird jedes Gerät als eigenständiger kryptografischer Endpunkt geführt. Ein Kontaktprofil kann mehrere ausdrücklich bestätigte Geräte enthalten. Ein neues Gerät erhält niemals allein durch denselben Anzeigenamen Zugriff.
+
+Vorgesehener Ablauf:
+
+- Neues Gerät erzeugt eigene Geräte-ID und eigene Schlüssel.
+- Das neue Gerät wird über einen bestehenden, bereits authentisierten direkten Kontaktweg oder einen persönlichen QR-Austausch vorgestellt.
+- Das neue Gerät muss ausdrücklich als zusätzliches Gerät bestätigt werden.
+- Die Bestätigung bindet die neue Geräte-ID und den vollständigen öffentlichen Schlüssel-Fingerprint.
+- Die Gerätefreigabe wird lokal protokolliert und bei nächster direkter Verbindung mit betroffenen Kontakten synchronisiert.
+- Ohne gültigen Autorisierungsnachweis bzw. erforderliche Bestätigung bleibt das Gerät unbekannt.
+
+**Noch zu bestätigende Produktentscheidung:** Ob ein neues Gerät künftig durch ein bereits vertrauenswürdiges Gerät für alle Kontakte delegiert werden darf oder ob jeder Kontakt das neue Gerät einzeln bestätigen muss. Die sicherere und einfachere Ausgangsregel ist die ausdrückliche Bestätigung des neuen Geräts durch den jeweiligen Kontakt. Eine globale Profil-Root-Key-Hierarchie wird nicht stillschweigend eingeführt; sie benötigt einen eigenen Entwurf für Recovery, Delegation und Widerruf.
+
+---
+
+## 3. Schlüsselmaterial und Android Keystore
+
+### 3.1 Geräteschlüssel
+
+Empfohlener Kandidat für den langlebigen Geräteidentitäts-/Signaturschlüssel:
+
+- EC auf NIST P-256 / `secp256r1`.
+- Signatur: `SHA256withECDSA`.
+- Erzeugung über `KeyPairGenerator` mit Provider `AndroidKeyStore` und `KeyGenParameterSpec`.
+- Zweck auf Signatur begrenzen, sofern die gewählte TLS-Integration dies erlaubt.
+- Privater Schlüssel nicht exportierbar.
+- Stärksten verfügbaren Schutz verwenden; StrongBox bevorzugen, wenn unterstützt und praktikabel, andernfalls TEE/Keystore-Schutz.
+- Hardware-Schutzstatus pro Gerät erfassen, nicht als universell vorhanden voraussetzen.
+
+Android dokumentiert EC-P-256-Schlüsselerzeugung, die Einschränkung erlaubter Schlüsseloperationen und die Nicht-Exportierbarkeit des privaten Schlüsselmaterials. StrongBox ist optional und geräteabhängig. Siehe offizielle Referenzen in Abschnitt 14.
+
+**Wichtig:** TLS-Schlüsselverwendung, AndroidKeyStore-KeyManager-Kompatibilität und die Zertifikatsausgabe des Geräts müssen in einem späteren isolierten Machbarkeitstest geprüft werden. Der Architekturentwurf behauptet noch keine getestete Interoperabilität.
+
+### 3.2 Trennung der Schlüsselzwecke
+
+Nicht denselben Schlüssel unkontrolliert für alle Zwecke verwenden. Mindestens logisch getrennt halten:
+
+- Geräteidentitäts-/TLS-Authentisierungsschlüssel.
+- Kurzlebige Sitzungsschlüssel, die TLS intern aushandelt.
+- Lokale Datenverschlüsselungsschlüssel für ausstehende Nachrichten und sensible lokale Metadaten.
+- Optionale Recovery-Geheimnisse bzw. Wiederherstellungsschlüssel.
+
+Der TSL1-Lizenz-Public-Key und der APK-Signaturschlüssel sind davon vollständig getrennt. Sie werden nicht als PEERfect-Geräteidentität verwendet.
+
+### 3.3 Geräteaustausch und Schlüsselverlust
+
+- Private Geräteschlüssel werden nicht als Klartext exportiert oder zwischen Geräten kopiert.
+- Ein Ersatzgerät erzeugt neue Schlüssel und erhält eine neue Geräte-ID.
+- Alte Schlüssel werden nach bestätigtem Wechsel widerrufen.
+- Ein verschlüsseltes Recovery-Paket darf keine heimliche Hintertür und keinen serverseitigen Reset schaffen.
+- Wenn kein vertrauenswürdiges Gerät und kein vorbereitetes Recovery-Geheimnis mehr existiert, ist eine sichere Wiederherstellung der alten Geräteidentität nicht möglich. Dann ist eine neue Identität mit erneuter Kontaktbestätigung erforderlich.
+- Ein Backup der App-Daten darf nicht dazu führen, dass ein nicht exportierbarer Keystore-Schlüssel als wiederhergestellt angenommen wird.
+
+---
+
+## 4. Gegenseitige Geräteauthentisierung
+
+Jeder Transportkandidat beginnt als **nicht vertrauenswürdig**. Vor Zugriff auf irgendeinen Feature-Kanal müssen beide Seiten folgende Bedingungen erfüllen:
+
+1. TLS-Handshake erfolgreich und TLS-Version gemäß Richtlinie.
+2. Beide Seiten weisen ihre Geräteidentität gegenseitig nach.
+3. Der vorgelegte öffentliche Schlüssel passt exakt zum lokal gespeicherten, zuvor bestätigten Kontakt-/Geräteschlüssel.
+4. Geräte-ID und Schlüsselversion stimmen mit dem bestätigten Kontakt-Datensatz überein.
+5. Schlüssel ist lokal nicht widerrufen, gesperrt oder abgelaufen.
+6. Protokollversion und unterstützte Sicherheitsparameter sind kompatibel.
+7. Der anschließende PEERfect-Session-Handshake ist frisch und an genau diese Verbindung gebunden.
+
+Ein erfolgreicher Bluetooth-Pairing-Vorgang, eine NSD-Antwort, ein bekanntes WLAN oder eine bekannte IP-Adresse ersetzt keinen dieser Schritte.
+
+### Kontaktannahme und Erstvertrauen
+
+- QR-Code ist der bevorzugte Weg für einen persönlichen Austausch.
+- Ein persönlicher Einladungslink darf nur eine Anfrage auslösen, nicht automatisch Vertrauen herstellen.
+- Bei einem Link muss die Identität des Einladenden über einen bereits vertrauenswürdigen Weg bzw. einen unabhängig vergleichbaren Fingerprint bestätigt werden.
+- Lokale Geräteerkennung darf einen Kontaktkandidaten anzeigen, aber niemals automatisch als Kontakt registrieren.
+- Der Empfänger muss die Anfrage ausdrücklich annehmen.
+- Der bestätigte Fingerprint wird danach unveränderlich an diesen Kontakt-/Geräteeintrag gebunden, bis ein nachvollziehbarer Schlüsselwechsel bestätigt wird.
+
+---
+
+## 5. TLS 1.3 und Zertifikatsbindung
+
+### 5.1 Bevorzugte technische Richtung
+
+Für direkte TCP-Sockets wird die Android-Plattformimplementierung über standardisierte JSSE-APIs untersucht:
+
+- `SSLContext`
+- `SSLSocket` / `SSLServerSocket`
+- `KeyManagerFactory`
+- `X509TrustManager` bzw. eine sorgfältig geprüfte Erweiterung
+- Android Keystore als private Schlüsselquelle
+
+Android dokumentiert TLS 1.3 für `SSLContext`, `SSLSocket` und `SSLEngine` ab API 29 (Android 10). Die Plattform nutzt Conscrypt als TLS-/Kryptografieimplementierung. Es sollen öffentliche Plattform-APIs verwendet werden, keine internen Conscrypt-Klassen.
+
+**Empfehlung:** TLS 1.3 als Mindestanforderung für SecureSession prüfen und bei nicht unterstützten Geräten keinen stillen Downgrade durchführen. Ob PEERfect deshalb mindestens Android API 29 voraussetzt, ist eine noch offene Produkt-/Kompatibilitätsentscheidung. TLS 1.2 darf nur nach ausdrücklicher Sicherheitsentscheidung als getrennt bewertete Kompatibilitätsstufe hinzukommen.
+
+### 5.2 Gegenseitige TLS-Authentisierung
+
+Beide Rollen müssen authentisieren:
+
+- TLS-Serverseite verlangt ein gültiges Client-Zertifikat (Client Authentication / mTLS).
+- TLS-Clientseite prüft das Server-Zertifikat.
+- Beide Seiten prüfen die präsentierte Zertifikatsidentität gegen den zuvor bestätigten PEERfect-Schlüssel.
+- Unbekannte, abweichende, abgelaufene oder widerrufene Schlüssel führen zum Abbruch.
+
+### 5.3 Zertifikatsbindung / Pinning
+
+Das Zertifikat ist Transportmaterial, nicht die alleinige Vertrauensquelle. Maßgeblich ist der lokal bestätigte öffentliche Geräteschlüssel bzw. dessen SHA-256-SPKI-Fingerprint.
+
+Prüfregeln:
+
+- Exakter Abgleich des SPKI-Fingerprints mit dem Kontakt-Datensatz.
+- Zertifikat muss zeitlich gültig sein.
+- Erwartete Schlüsselart und Kurve müssen stimmen.
+- Signatur und Zertifikatsstruktur müssen korrekt geprüft werden.
+- Schlüsselverwendungszweck muss zum Einsatz passen.
+- Geräte-ID und Schlüsselversion müssen zusätzlich im PEERfect-Protokoll mit dem bestätigten Kontakt-Datensatz übereinstimmen.
+- Keine Trust-all-Implementierung, kein Akzeptieren beliebiger selbstsignierter Zertifikate und kein stilles Überspringen von Prüfungen.
+- Bei selbstsignierten Geräte-Zertifikaten darf die Vertrauensprüfung ausschließlich über den zuvor bestätigten, exakt gepinnten Schlüssel erfolgen; die konkrete TrustManager-Implementierung muss separat sicherheitsgeprüft werden.
+
+**Offener Machbarkeitspunkt:** Android Keystore kann für asymmetrische Schlüssel ein X.509-Zertifikat bereitstellen; die konkrete Einbindung in einen beidseitigen TLS-KeyManager und eine sichere Pin-Prüfung muss auf der minimal unterstützten Android-Version nachgewiesen werden. Kein Zertifikats- oder TLS-Code wird vor diesem Test freigegeben.
+
+### 5.4 Bibliotheksbewertung
+
+| Kandidat | Bewertung für PEERfect |
+|---|---|
+| Android JSSE / Conscrypt über öffentliche APIs | Bevorzugter Ausgangspunkt. Systemnah, TLS 1.3 ab API 29, kein zusätzlicher Netzwerkdienst. |
+| OkHttp | Für HTTP-Clients nützlich, aber kein notwendiger Kernbaustein für rohe direkte TLS-Sockets. Nur bei einem konkreten Bedarf erneut prüfen. |
+| Externe TLS-/Crypto-Bibliothek | Nur bei nachgewiesener Plattformlücke und vollständigem Sicherheitsreview. Kein zusätzlicher Relay-/Cloud-Dienst und keine undurchsichtige Kryptografie-Abstraktion. |
+| Selbst implementiertes TLS / eigene Kryptografie | Ausgeschlossen. |
+
+---
+
+## 6. SecureSession-Protokoll und Sitzungszustand
+
+Die Session erhält nach erfolgreicher Authentisierung mindestens:
+
+- lokale und entfernte Geräte-ID;
+- bestätigte Kontakt-/Profilreferenz;
+- Fingerprint und Schlüsselversion beider Geräte;
+- TLS-Version und ausgehandelte Cipher Suite;
+- eindeutige zufällige Session-ID;
+- Protokollversion;
+- Erstellungszeit und lokale Ablaufgrenze;
+- Transporttyp und direkte Route;
+- Status: `CONNECTING`, `AUTHENTICATING`, `SECURE`, `ACTIVE`, `DEGRADED`, `WAITING`, `CLOSED`;
+- letzte erfolgreich authentisierte Aktivität.
+
+### Session-Aufbau
+
+1. Direkten Kandidaten finden.
+2. Transportkanal öffnen, zunächst ohne Vertrauen.
+3. TLS 1.3 vollständig aushandeln und gegenseitig authentisieren.
+4. Zertifikats-/SPKI-Fingerprint beidseitig gegen bestätigte Geräteidentität prüfen.
+5. PEERfect-Protokollversion, Geräte-ID, Schlüsselversion und Kontaktfreigabe prüfen.
+6. Frische Session-ID und Challenge-/Nonce-Werte innerhalb des geschützten Kanals austauschen.
+7. Beide Seiten bestätigen die Sessionparameter innerhalb desselben TLS-Kanals.
+8. Erst danach Feature-Kanäle freigeben.
+
+Ein Wechsel des Transportweges ist immer eine neue SecureSession mit neuer Authentisierung. Es werden keine TLS-Sitzungsdaten oder Vertrauensentscheidungen von einem alten Transport blind übernommen.
+
+### TLS 0-RTT
+
+TLS 1.3 Early Data / 0-RTT wird für PEERfect nicht verwendet. Feature-Nachrichten werden erst nach abgeschlossenem vollständigem Handshake gesendet. RFC 8446 dokumentiert die schwächeren Replay-Eigenschaften von 0-RTT.
+
+---
+
+## 7. Replay-, Manipulations- und Duplikatschutz
+
+TLS schützt den laufenden Kanal; die PEERfect-Anwendung benötigt zusätzlich eindeutige Nachrichten- und Transaktionsregeln, besonders bei Wiederverbindung.
+
+Jede Anwendungsnachricht erhält:
+
+- Protokollversion;
+- eindeutige Nachrichten-/Transaktions-ID;
+- Session-ID;
+- Sender- und Empfänger-Geräte-ID;
+- monotonen Sequenzzähler je Richtung und Session;
+- Nachrichtentyp;
+- begrenzte Gültigkeits-/Ablaufregel;
+- Nutzdatenlänge und Integritätsprüfung innerhalb des geschützten Protokolls.
+
+Regeln:
+
+- Nachrichten außerhalb der erwarteten Session oder Sequenz werden abgewiesen.
+- Bereits verarbeitete Nachrichten-IDs werden dedupliziert.
+- Eine alte Ping-Antwort darf nur auf eine noch offene Anfrage mit exakt passender Nonce/Request-ID reagieren.
+- Zeitstempel allein sind kein Replay-Schutz; Geräteuhren können falsch sein. Nonces, Session-Bindung und Sequenzzähler sind maßgeblich.
+- Zähler dürfen bei einer neuen Session nicht unkontrolliert aus einer alten Session weiterverwendet werden.
+- Datei-Chunks besitzen Transfer-ID, Chunk-Index, erwartete Länge und Hash; bestätigte Chunks werden nach Wiederverbindung erneut verifiziert.
+- Ein Retry muss dieselbe logische Nachrichten-ID behalten, damit eine bereits angenommene Operation nicht doppelt ausgeführt wird.
+- Sicherheitskritische Aktionen (z. B. Rechteänderung, Widerruf, Gruppenverwaltung) müssen zusätzlich idempotente Transaktions-IDs und klare Bestätigungszustände besitzen.
+
+Die konkreten Nachrichtenformate und Serialisierung müssen eindeutig, kanonisch und versionsgebunden spezifiziert werden. Keine selbst erfundenen kryptografischen Primitive.
+
+---
+
+## 8. Schlüsselwechsel, Ablauf und Widerruf
+
+### 8.1 Regulärer Schlüsselwechsel
+
+- Neue Schlüssel werden im Keystore erzeugt; alte private Schlüssel werden nicht exportiert.
+- Schlüsselversion wird monoton erhöht.
+- Der neue öffentliche Schlüssel wird über eine bereits authentisierte Session angekündigt.
+- Der Empfänger prüft die Ankündigung gegen die bisher bestätigte Identität und zeigt eine verständliche Änderung an.
+- Ein neuer Schlüssel wird erst nach gültiger Bestätigung als vertrauenswürdig gespeichert.
+- Ein unerwarteter Wechsel, ein Rücksprung auf eine ältere Version oder ein nicht verifizierbarer Wechsel führt zu `UNKNOWN` bzw. Verbindungsabbruch und einer Sicherheitswarnung.
+- Alte öffentliche Schlüssel können für die Prüfung historischer Signaturen aufbewahrt werden; sie dürfen nicht mehr für neue Sitzungen zugelassen werden.
+
+### 8.2 Widerruf verlorener/kompromittierter Geräte
+
+- Nutzer kann ein Gerät lokal sofort sperren.
+- Gesperrte Geräte dürfen auf diesem Gerät keine neue Session mehr aufbauen.
+- Widerrufsinformation enthält Geräte-ID, Fingerprint, Schlüsselversion, Widerrufsgrund, monotone Widerrufsnummer und Signatur eines noch autorisierten Geräts bzw. des später festgelegten Profil-Vertrauensankers.
+- Widerrufe werden bei der nächsten direkten authentisierten Verbindung an Kontakte verteilt.
+- Empfänger speichern Widerrufe dauerhaft und weisen ältere Statusstände zurück.
+- Eine Wiederaufnahme mit widerrufenem Schlüssel ist verboten.
+- Bereits heruntergeladene Nachrichten/Dateien können durch Widerruf nicht zuverlässig fern gelöscht werden.
+
+**Unvermeidbare Grenze:** Ein Kontakt, der seit dem Widerruf keine direkte Verbindung mit einem informierten Gerät hatte, kann den neuen Widerruf noch nicht kennen. Ohne zentrale Infrastruktur gibt es keinen globalen sofortigen Widerruf. Diese Unsicherheit muss in UI und Sicherheitsmodell ehrlich benannt werden.
+
+### 8.3 Schlüsselgültigkeit
+
+Es wird kein unbegrenztes Schlüsselvertrauen empfohlen. Vorläufiger Richtwert zur Diskussion:
+
+- regelmäßige Rotation des Geräte-Authentisierungsschlüssels nach festgelegtem Lebenszyklus;
+- sofortige Rotation bei Verdacht auf Kompromittierung;
+- kurze Gültigkeit von Transport-/Sitzungsschlüsseln durch TLS;
+- neue Schlüsselversionen mit monotoner Versionsnummer;
+- Ablaufdaten allein ersetzen keine Widerrufsliste.
+
+Ein konkretes Zeitintervall wird erst nach Bedrohungsmodell, Nutzungshäufigkeit, Recovery-Verfahren und Gerätekompatibilität festgelegt. NIST SP 800-57 empfiehlt die Festlegung geeigneter Cryptoperiods und die zeitnahe Sperrung kompromittierter Schlüssel.
+
+---
+
+## 9. Verbindungsabbruch und sichere Wiederaufnahme
+
+Bei Abbruch, Netzwechsel, Prozessende oder Transportwechsel:
+
+1. Alte SecureSession als nicht mehr aktiv markieren.
+2. Alle alten Session-IDs, Nonces und Sequenzkontexte für neue Nachrichten sperren.
+3. Nicht bestätigte Nachrichten bleiben lokal verschlüsselt und behalten ihre logische Nachrichten-ID.
+4. Direkte Discovery darf neue Kandidaten liefern; sie verleiht kein Vertrauen.
+5. Neue TLS-Verbindung vollständig aufbauen und beide Geräte erneut authentisieren.
+6. Neue Session-ID, neue Nonces und neue Sequenzräume erzeugen.
+7. Nachrichten erst nach erfolgreicher Deduplizierungs-/Empfangsprüfung erneut senden.
+8. Dateien nur anhand bestätigter Transfer-ID, verifizierter Chunk-Hashes und bestätigter Offsets fortsetzen.
+9. Ein unbekannter oder widerrufener Schlüssel stoppt die Wiederaufnahme.
+
+Ein Transportwechsel darf keine doppelte Zustellung verursachen. Die Anwendung muss zwischen „gesendet“, „vom Gegenüber authentisiert empfangen“, „dauerhaft angenommen“ und „fachlich verarbeitet“ unterscheiden.
+
+---
+
+## 10. Bedrohungsmodell
+
+| Bedrohung | Schutz / erwartetes Verhalten |
+|---|---|
+| Fremdes Gerät gibt sich als Kontakt aus | Gegenseitige TLS-Authentisierung plus exakter Schlüssel-Fingerprint; unbekanntes Gerät abweisen. |
+| IP-Adresse oder Port manipuliert | Adresse ist nur Transportkandidat; Identität wird kryptografisch geprüft. |
+| Bluetooth-Gerät ausgetauscht | Bluetooth-Link ist kein PEERfect-Vertrauen; Schlüsselprüfung schlägt fehl. |
+| Man-in-the-Middle | TLS 1.3 mTLS und exakte Bindung an zuvor bestätigte Geräteschlüssel; bei Abweichung Abbruch. |
+| Replay einer alten Nachricht | Session-ID, Nonce, Sequenzzähler, Ablaufregel und Deduplizierung. |
+| Veraltete Ping-Antwort | Exakte offene Request-ID/Nonce und kurze Gültigkeit; sonst verwerfen und Status Unbekannt. |
+| Zertifikat manipuliert/abgelaufen | Zertifikatsstruktur, Signatur, Gültigkeit und Pin prüfen; kein Fallback auf beliebige CA/Trust-all. |
+| Schlüssel kompromittiert | Sofortige lokale Sperre, Schlüsselwechsel und signierter Widerruf; Verteilung nur bei nächster direkter Verbindung. |
+| Gerät gestohlen | Keystore-Hardwarebindung und ggf. Benutzer-Authentisierung; Gerät lokal/bei Kontakten widerrufen. Ein entsperrtes oder kompromittiertes Gerät bleibt ein Restrisiko. |
+| Netzwerkwechsel | Alte Route verwerfen; neue direkte Discovery und vollständiger Session-Neuaufbau. |
+| Doppelte Nachricht nach Retry | Stabile Nachrichten-ID, persistente Deduplizierung und idempotente Verarbeitung. |
+| Manipulierter Datei-Chunk | Chunk-Hash und Transfermanifest prüfen; fehlerhafte Chunks verwerfen und erneut anfordern. |
+| Veralteter Widerrufsstand eines Offline-Kontakts | Keine globale Aktualitätsgarantie ohne Infrastruktur; lokale Sperre sofort, signierte Widerrufssynchronisierung bei nächster direkter Verbindung. |
+
+### Sicherheitsgrenzen
+
+- Ein kompromittiertes Betriebssystem oder ein bereits entsperrtes, kontrolliertes Gerät kann trotz Keystore weiterhin legitime Schlüsseloperationen missbrauchen.
+- Hardware-Backed Keystore verhindert nicht jeden Missbrauch durch Malware im autorisierten App-Prozess.
+- Eine direkte Verbindung kann durch NAT, CGNAT, Firewall oder Android-Hintergrundregeln unmöglich bleiben.
+- Widerrufe erreichen offline befindliche Kontakte nicht sofort.
+- Bereits exportierte oder heruntergeladene Daten können nicht zuverlässig zurückgerufen werden.
+
+---
+
+## 11. Diagnose- und Fehlerverhalten
+
+Die SecureSession gibt nur überprüfbare Zustände zurück:
+
+- `IDENTITY_UNKNOWN`
+- `IDENTITY_MISMATCH`
+- `CERTIFICATE_EXPIRED`
+- `KEY_REVOKED`
+- `KEY_ROTATION_PENDING`
+- `TLS_VERSION_UNSUPPORTED`
+- `TLS_HANDSHAKE_FAILED`
+- `PROTOCOL_VERSION_MISMATCH`
+- `REPLAY_REJECTED`
+- `SESSION_EXPIRED`
+- `DIRECT_ROUTE_UNAVAILABLE`
+- `NETWORK_CHANGED`
+
+Fehler dürfen niemals durch Akzeptieren eines unbekannten Zertifikats, Downgrade, Relay oder fremden Dienst „repariert“ werden. Diagnoselogs enthalten keine privaten Schlüssel, Sitzungsschlüssel, Klartextnachrichten oder geheimen Einladungswerte.
+
+---
+
+## 12. Sicherheits- und Interoperabilitätstests vor Implementierungsfreigabe
+
+Mit mindestens zwei realen Android-Geräten und später verschiedenen Herstellern:
+
+1. Gültige gegenseitige TLS-1.3-Authentisierung.
+2. Unbekanntes Zertifikat und unbekannter Geräteschlüssel.
+3. Richtiger Kontakt, aber falsche Geräte-ID.
+4. Falscher SPKI-Fingerprint.
+5. Abgelaufenes und strukturell manipuliertes Zertifikat.
+6. Widerrufener Schlüssel und ältere Schlüsselversion.
+7. TLS-1.2-only-Gegenstelle, falls TLS 1.3 als Mindestanforderung bestätigt wird.
+8. TLS-Handshake-Abbruch und Wiederholung.
+9. Replay alter Ping-Anfrage und -Antwort.
+10. Doppelte Nachrichten-ID über zwei Sessions.
+11. Sequenzlücke und vertauschte Sequenznummer.
+12. Netzwerkwechsel während einer aktiven Session.
+13. Transportwechsel Bluetooth ↔ Wi-Fi Direct ↔ LAN, soweit vorhanden.
+14. Dateiübertragung mit Abbruch mitten im Chunk und anschließender Wiederaufnahme.
+15. Keystore-Schlüssel nicht verfügbar, invalidiert oder nach App-/Gerätewiederherstellung fehlend.
+16. StrongBox vorhanden und nicht vorhanden.
+17. Widerruf offline verteilen und nach Wiederverbindung synchronisieren.
+18. Verlorenes Gerät und erneute Kontaktbestätigung eines Ersatzgeräts.
+
+Tests werden dokumentiert; keine Build-/Action-Ausführung ohne ausdrückliche Freigabe.
+
+---
+
+## 13. Offene Entscheidungen vor Implementierung
+
+1. Mindest-Android-Version: Ist API 29+ als Voraussetzung für TLS 1.3 akzeptabel?
+2. Mehrgerätevertrauen: jedes neue Gerät einzeln bestätigen oder später eine gesonderte Profil-Root-Key-/Delegationshierarchie entwerfen?
+3. Schlüsselwechselintervall und Gültigkeitsdauer.
+4. Konkrete Android-KeyStore-/JSSE-Kompatibilität mit gegenseitigem TLS und gepinnten selbstsignierten Geräte-Zertifikaten.
+5. Exaktes Zertifikatsprofil (Key Usage, Extended Key Usage, Gültigkeit, Geräte-ID-Bindung).
+6. Recovery-Paket und Umgang mit Verlust aller Geräte.
+7. Wie werden signierte Widerrufe bei mehreren Kontakten priorisiert und synchronisiert?
+8. Welche Session-/Nachrichtenlimits und Ablaufzeiten gelten für Ping, Chat, Gruppen und Dateiübertragung?
+
+Bis diese Punkte geklärt und die TLS-/Keystore-Machbarkeit nachgewiesen sind, bleibt die Architektur ein Entwurf. Keine Implementierungsfreigabe.
+
+---
+
+## 14. Offizielle technische Referenzen
+
+- Android Keystore: https://developer.android.com/privacy-and-security/keystore
+- Android Cryptography Best Practices: https://developer.android.com/privacy-and-security/cryptography
+- Android KeyGenParameterSpec: https://developer.android.com/reference/android/security/keystore/KeyGenParameterSpec
+- Android StrongBox: https://developer.android.com/reference/android/security/keystore/KeyGenParameterSpec.Builder
+- Android SSLContext / TLS 1.3: https://developer.android.com/reference/javax/net/ssl/SSLContext
+- Android SSLSocket / TLS 1.3: https://developer.android.com/reference/javax/net/ssl/SSLSocket
+- Android SSLEngine / TLS 1.3: https://developer.android.com/reference/javax/net/ssl/SSLEngine
+- Android Conscrypt-Modul: https://source.android.com/docs/core/ota/modular-system/conscrypt
+- Android TLS-Sicherheitsregeln: https://developer.android.com/privacy-and-security/security-best-practices
+- TLS 1.3, RFC 8446: https://www.rfc-editor.org/rfc/rfc8446
+- X.509 PKI / Zertifikatsprofil, RFC 5280: https://www.rfc-editor.org/rfc/rfc5280
+- NIST SP 800-57 Part 1 Rev. 5 – Schlüsselmanagement: https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final
+
+---
+
+## 15. Ergebnis und Status
+
+**Als Architekturvorschlag ausgearbeitet:** Geräteidentität, gegenseitige Authentisierung, Android Keystore, TLS 1.3/mTLS, Zertifikatsbindung, Mehrgeräte-Grundmodell, Schlüsselwechsel/Widerruf, Replay-Schutz, Session-Neuaufbau, Wiederaufnahme und Bedrohungsmodell.
+
+**Noch nicht abschließend freigegeben:** Mindest-Android-Version, Mehrgeräte-Delegation, konkrete Zertifikats-/TrustManager-Implementierung, Rotationstakt, Recovery und Widerrufsverteilung.
+
+**Nicht durchgeführt:** App-Code, Bibliotheksintegration, Prototyp, Build, Tests oder GitHub Actions.
+
+**Nächster Schritt:** Die offenen Produkt- und Sicherheitsentscheidungen gemeinsam festlegen. Danach kann ein eng begrenzter Machbarkeitstest für Android Keystore + gegenseitiges TLS 1.3 + exaktes Geräte-Key-Pinning geplant werden. Erst nach erfolgreichem Review wird die Implementierung freigegeben.
