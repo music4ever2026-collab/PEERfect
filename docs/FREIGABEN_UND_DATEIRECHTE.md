@@ -22,7 +22,7 @@ Es gibt zwei einfache Wege:
 
 **Gruppenfreigaben:** Standardmäßig erhalten nur die Gruppenmitglieder Zugriff, die zum Zeitpunkt der Freigabe bereits Mitglied sind. Neu hinzukommende Mitglieder erhalten keinen automatischen Zugriff. Der Eigentümer kann ausdrücklich aktivieren, dass auch künftige Gruppenmitglieder Zugriff erhalten. Verlässt oder verliert eine Person ihre Gruppenmitgliedschaft, endet ihr Zugriff über diese Gruppenfreigabe. Ein separat gewährter persönlicher Zugriff bleibt davon unberührt.
 
-## 3. Vier verständliche Berechtigungen
+## 3. Drei verständliche Empfängerrechte
 
 | Recht | Bedeutung | Standard |
 |---|---|---|
@@ -91,7 +91,7 @@ Wenn Upload erlaubt ist:
 
 ## 10. Zielbild der Oberfläche
 
-**Freigabe erstellen:** Ordner/Datei wählen → Personen oder konkrete Gruppe wählen → Ansehen/Herunterladen/Hochladen/Löschen einstellen → bestätigen.
+**Freigabe erstellen:** Ordner/Datei wählen → Personen oder konkrete Gruppe wählen → Ansehen/Herunterladen/Hochladen einstellen → bestätigen.
 
 **Freigaben verwalten:** Zugriffsberechtigte Personen und Gruppen anzeigen, übernommene und individuelle Rechte unterscheiden, ändern oder widerrufen. Bei Gruppenfreigaben klar anzeigen, ob künftige Gruppenmitglieder eingeschlossen sind.
 
