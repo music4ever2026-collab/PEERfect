@@ -563,3 +563,42 @@ Der Entwurf ist in [docs/ARCHITEKTUR_ZENTRALER_VERBINDUNGSMANAGER.md](ARCHITEKTU
 **Android-Lifecycle:** NetworkCallback meldet Netzwerkänderungen, ist aber kein Erreichbarkeitsnachweis für Kontakte. NSD-Serviceinformationen müssen aktuell gehalten werden; Android 17 / Target SDK 37+ erfordert die lokale Netzwerkberechtigungsstrategie oder geeignete systemvermittelte NSD-Auswahl. Hintergrundprüfungen bleiben Best-Effort.
 
 **Status:** Architekturentwurf erstellt; keine Bibliothek endgültig freigegeben, kein Code geändert, keine Builds oder GitHub Actions gestartet. Vor Implementierung sind TLS-/Schlüsselbindung, Berechtigungsstrategie, Transportwechsel und reale Gerätetests festzulegen.
+
+
+
+## Ergänzung vom 14.12.2026 – SecureSession-Sicherheitsarchitektur
+
+**Neues Dokument:** [docs/ARCHITEKTUR_SECURESESSION_UND_GERAETEIDENTITAET.md](ARCHITEKTUR_SECURESESSION_UND_GERAETEIDENTITAET.md)
+
+**Geprüfter Ausgangsstand:** `development` stand zunächst auf `d993f91e0d93f10410bb56ad5eeebd8dd9db14c1`; dieser Stand stimmte mit der vorherigen Übergabe überein. Seit diesem Ausgangsstand wurden die SecureSession-Dokumentation und dieses Handoff ergänzt.
+
+### Verbindliche Klarstellung zu älteren Dokumentstellen
+
+Die aktuelle Produktvorgabe des Nutzers hat Vorrang vor älteren, widersprechenden Architekturtexten: **PEERfect verwendet keinerlei zentrale Infrastruktur.** Ausgeschlossen sind ausdrücklich zentraler Server, Kontakt-/Namensverzeichnis, Signalisierung, STUN, TURN, Relay, Cloud-Fallback, Rendezvous, DHT und Bootstrap-Dienste. Ältere Handoff-Passagen, die STUN oder Signalisierung als zulässig beschreiben, sind überholt und dürfen nicht als Implementierungsanforderung verwendet werden. Die betroffenen älteren Dokumentstellen müssen bei einer späteren Dokumentenbereinigung entsprechend korrigiert werden; keine Infrastruktur darf daraus implementiert werden.
+
+### Vorläufige technische Richtung
+
+- SecureSession ist zwingende Sicherheitsgrenze für Ping, Chat, Gruppen, Anrufe und Dateiübertragung.
+- Jedes Gerät erhält eine eigene Geräte-ID und ein eigenes Schlüsselpaar.
+- Android Keystore mit EC P-256 / ECDSA SHA-256 ist der bevorzugte Kandidat für den langlebigen Geräteidentitätsnachweis; Hardware-Backed/StrongBox wird genutzt, wenn verfügbar.
+- TLS 1.3 mit gegenseitiger Geräteauthentisierung (mTLS) über öffentliche Android-JSSE-/Conscrypt-Plattform-APIs ist der bevorzugte Transport-Sicherheitskandidat.
+- TLS-Identität wird an den zuvor bestätigten PEERfect-Geräteschlüssel bzw. dessen SPKI-Fingerprint gebunden. Keine beliebigen Zertifikate, kein Trust-all.
+- Android dokumentiert TLS 1.3 in SSLContext/SSLSocket ab API 29. Eine Mindestversion API 29+ ist noch nicht als Produktentscheidung bestätigt.
+- TLS 1.3 0-RTT wird für PEERfect ausgeschlossen; Anwendungsdaten erst nach vollständigem Handshake.
+- Neue Geräte werden nicht allein durch Anzeigenamen oder Profilzugehörigkeit vertraut. Mehrgeräte-Delegation benötigt noch eine eigene Freigabe.
+- Wiederverbindung und Transportwechsel erzeugen eine neue vollständig authentisierte Session.
+- Nachrichten-IDs, Session-IDs, Nonces, Sequenzzähler, Deduplizierung und bestätigte Datei-Chunks schützen vor Replay und doppelter Verarbeitung.
+- Lokale Sperre und signierte Widerrufsverteilung sind vorgesehen. Ohne zentrale Infrastruktur gibt es keine sofortige globale Widerrufszustellung an offline befindliche Kontakte; diese Grenze ist ausdrücklich dokumentiert.
+
+### Offene Entscheidungen vor Implementierung
+
+1. Mindest-Android-Version und damit TLS-1.3-Verfügbarkeit.
+2. Mehrgeräte-Vertrauensmodell (Einzelbestätigung je Kontakt oder gesonderte Profil-Root-Key-Delegation).
+3. Keystore-/JSSE-Machbarkeit für gegenseitiges TLS mit exakt gepinnten Geräte-Zertifikaten.
+4. Zertifikatsprofil und sichere TrustManager-Prüfung.
+5. Schlüsselwechselintervall, Ablauf und Widerrufssynchronisierung.
+6. Recovery bei Verlust aller Geräte.
+
+**Erledigt in dieser Dokumentationsrunde:** Branch und Handoff geprüft; Ping- und Verbindungsmanager-Dokumente gelesen; aktueller Branch mit Übergabe-Head verglichen (keine neuen Commits vor Arbeitsbeginn); offizielle Android-/TLS-/NIST-Dokumentation recherchiert; SecureSession-Architektur auf `development` angelegt; dieses Handoff ergänzt.
+
+**Nicht durchgeführt:** Keine App-Implementierung, kein Prototyp, keine Builds, keine Tests und keine GitHub Actions gestartet. `main` blieb unangetastet.
