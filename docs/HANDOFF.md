@@ -495,3 +495,18 @@ Der geplante Praxistest mit zwei Android-Geräten ist in [docs/PRAXISTESTPLAN_DI
 **Praxistestmatrix:** Gleiches WLAN, isoliertes Gast-WLAN, unterschiedliche WLANs, WLAN/Mobilfunk, Mobilfunk/Mobilfunk, IPv4, IPv6, Dual Stack, Netzwechsel, Vordergrund, Hintergrund, Energiesparen, ausgeschaltetes/force-gestopptes Gerät und Bluetooth-Nähe.
 
 **Status:** Testplan dokumentiert; noch nicht auf Geräten ausgeführt. Keine App-Implementierung, Builds oder GitHub Actions gestartet. Die strikte Infrastrukturvorgabe bleibt unverändert.
+
+
+## Verbindliche Statuskorrektur vom 14.12.2026 – kein Offline-Status
+
+Die neueste Nutzerentscheidung ersetzt sämtliche älteren Statusformulierungen in diesem Handoff und in früheren Konzeptabschnitten:
+
+- PEERfect kennt und zeigt **keinen Status „Offline“**.
+- Die einzigen angezeigten Präsenzzustände sind **Online**, **Beschäftigt** und **Unbekannt**.
+- **Online** wird nur nach einer frischen, authentisierten direkten Ping-Antwort angezeigt.
+- **Beschäftigt** wird nur angezeigt, wenn das Gerät auf den Ping authentisiert mit „Beschäftigt“ antwortet. Beschäftigt verhindert die Ping-Antwort nicht.
+- **Unbekannt** gilt, wenn keine frische, verlässliche Antwort vorliegt oder der Nutzer seinen Präsenzstatus verbergen möchte. Ein Timeout, eine veraltete Adresse, NAT/CGNAT, Firewall, Netzwechsel, Energiesparen, App-Beendigung oder ausgeschaltetes Gerät führen ausschließlich zu Unbekannt.
+- Die bisherige Option **„Als Offline anzeigen“** bleibt als Privatsphäre-Einstellung sinngemäß erhalten, zeigt anderen aber ausschließlich **Unbekannt**. Sie darf weder den tatsächlichen Status noch Zuletzt-online- oder indirekte Aktivitätshinweise offenlegen.
+- Es gibt keine automatische oder manuelle Offline-Anzeige. PEERfect behauptet nicht, ein Gerät sei offline, nur weil es nicht antwortet.
+
+Diese Regel ist für UI, Datenmodell, Ping-Protokoll, Diagnoseassistent, Chat-/Kontaktlisten und alle künftigen Dokumente verbindlich. Ältere Erwähnungen von „Offline“ sind überholt und dürfen nicht als Produktanforderung umgesetzt werden.
