@@ -546,3 +546,20 @@ Google Nearby Connections wird wegen Google-Play-Dienste-SDK und dokumentierter 
 **Wichtig – Vorrang der neuesten Nutzerentscheidung:** Ältere Handoff-Passagen zu WebRTC, STUN, Signalisierungsserver oder Relay-Fallback sind überholt. Für PEERfect gilt ausschließlich die später bestätigte strikte Direktarchitektur: kein STUN, TURN, Relay, Rendezvous, zentraler Signalisierungsdienst, DHT-/Bootstrap-Dienst oder Cloud-Fallback.
 
 **Status:** Dokumentenvergleich und Empfehlung abgeschlossen; keine Bibliothek endgültig freigegeben und keine App-Implementierung begonnen. Keine Builds oder GitHub Actions gestartet.
+
+
+## Ergänzung vom 14.12.2026 – Architektur zentraler Verbindungsmanager
+
+Der Entwurf ist in [docs/ARCHITEKTUR_ZENTRALER_VERBINDUNGSMANAGER.md](ARCHITEKTUR_ZENTRALER_VERBINDUNGSMANAGER.md) dokumentiert.
+
+**Konzept:** Ein gemeinsamer PeerConnectionManager bündelt Peer-Identität, DiscoveryCoordinator, CandidateRegistry, RouteSelector, direkte Transportadapter, SecureSession, ConnectionSession, Feature-Kanäle und Diagnose. Ping, Einzelchat, Anrufe und Dateiübertragung verwenden dasselbe Session-Interface statt eigener Netzwerkimplementierungen.
+
+**Erlaubte direkte Adapter:** NSD/LAN, Wi-Fi Direct, optional Bluetooth RFCOMM sowie ein bereits authentisiert bekannter und direkt erreichbarer Internet-Endpunkt. Ein Kandidat ist zunächst nicht vertrauenswürdig; PEERfect-Geräteauthentisierung ist vor Feature-Zugriff zwingend.
+
+**Verbindungszustände:** IDLE, DISCOVERING, CANDIDATES_FOUND, CONNECTING, AUTHENTICATING, SECURE, ACTIVE, DEGRADED, WAITING, REJECTED und CLOSED. Timeout oder fehlender direkter Pfad bedeutet Unbekannt, nie Offline.
+
+**Transportwechsel:** Ein zweiter direkter Kanal darf erst nach erneuter vollständiger Authentisierung übernehmen. Nachrichten werden dedupliziert; Dateiübertragungen setzen nur verifizierte fehlende Chunks fort. Für Anrufe ist ein Wechsel nur bei sicher unterstütztem Medienprotokoll zulässig. Keine Relay-/Cloud-Ausweichroute.
+
+**Android-Lifecycle:** NetworkCallback meldet Netzwerkänderungen, ist aber kein Erreichbarkeitsnachweis für Kontakte. NSD-Serviceinformationen müssen aktuell gehalten werden; Android 17 / Target SDK 37+ erfordert die lokale Netzwerkberechtigungsstrategie oder geeignete systemvermittelte NSD-Auswahl. Hintergrundprüfungen bleiben Best-Effort.
+
+**Status:** Architekturentwurf erstellt; keine Bibliothek endgültig freigegeben, kein Code geändert, keine Builds oder GitHub Actions gestartet. Vor Implementierung sind TLS-/Schlüsselbindung, Berechtigungsstrategie, Transportwechsel und reale Gerätetests festzulegen.
