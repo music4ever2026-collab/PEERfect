@@ -52,8 +52,10 @@ Wenn das Zielgerät die Anfrage empfängt und beantworten kann, enthält die Ant
 
 - **Online**
 - **Beschäftigt**
-- **Offline** – nur, wenn das Gerät diesen Status selbst verlässlich mitteilt.
-- **Als Offline anzeigen** – nach außen wird nur der ausdrücklich gewählte Tarn-/Privatsphäre-Status offengelegt; der tatsächliche Online- oder Beschäftigt-Status wird nicht verraten.
+- **Unbekannt** – wenn keine frische, verlässliche Ping-Antwort vorliegt oder der Kontakt seinen Status verbirgt.
+- **„Als Offline anzeigen“** – Privatsphäre-Einstellung, bei der die Ping-Antwort nach außen ausschließlich Unbekannt signalisiert; der tatsächliche Status wird nicht verraten.
+
+Einen Status „Offline“ gibt es nicht. Beschäftigt antwortet ausdrücklich mit Beschäftigt.
 
 **Keine Antwort** ist kein Statuspaket und bedeutet für die anfragende App **Unbekannt**. Timeout, NAT/CGNAT, Firewall, veraltete Netzwerkdaten, Energiesparen oder beendete App dürfen nicht als Beweis für Offline interpretiert werden.
 
@@ -111,8 +113,13 @@ Diese Punkte werden erst nach Dokumentenprüfung und Praxistests festgelegt. Die
 ## 8. Verbindliche Grenzen
 
 - Kein zentraler PEERfect-Server, kein Verzeichnis, kein Rendezvous, kein STUN, kein TURN, kein Relay und keine Cloud-Zwischenspeicherung.
-- Keine automatische Statusableitung „Offline“ allein aus Timeout oder Nichterreichbarkeit.
+- Kein Offline-Status und keine automatische Ableitung eines solchen Status aus Timeout oder Nichterreichbarkeit.
 - Keine Garantie sekundengenauer Hintergrundabfragen auf Android.
 - Keine Implementierung oder Änderung an der Architektur allein aufgrund eines erfolgreichen Einzelfalls.
 
 **Status:** Testplan und Ping-Verhalten konzeptionell festgehalten. Noch keine Praxistests, App-Implementierung, Builds oder GitHub Actions gestartet.
+
+
+## Verbindliche Statuskorrektur vom 14.12.2026
+
+Die Statusauswertung kennt ausschließlich **Online**, **Beschäftigt** und **Unbekannt**. Einen Status „Offline“ gibt es nicht. Auch ein ausgeschaltetes oder force-gestopptes Gerät wird auf der Kontaktseite als Unbekannt dargestellt, weil PEERfect dessen tatsächlichen Zustand nicht zuverlässig feststellen kann. „Als Offline anzeigen“ führt ebenfalls ausschließlich zu Unbekannt.
