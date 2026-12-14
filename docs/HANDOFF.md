@@ -527,3 +527,22 @@ Der Architekturentwurf ist in [docs/TECHNISCHE_ARCHITEKTUR_PEERFECT_PING.md](TEC
 **Offen:** Bibliothekswahl, Transportauthentisierung, Endpunktaktualisierung ohne Infrastruktur, Android-Hintergrundbetrieb und Intervall-/Backoff-Regeln. Der Entwurf ist keine Implementierung und keine Garantie globaler Erreichbarkeit.
 
 **Status:** Architekturentwurf angelegt. Keine App-Implementierung, Builds oder GitHub Actions gestartet.
+
+
+## Ergänzung vom 14.12.2026 – Vergleich Android-P2P-Bibliotheken und Transportwege
+
+Der Vergleich ist in [docs/VERGLEICH_ANDROID_P2P_BIBLIOTHEKEN_UND_TRANSPORT.md](VERGLEICH_ANDROID_P2P_BIBLIOTHEKEN_UND_TRANSPORT.md) dokumentiert.
+
+**Empfohlene Richtung:** Keine einzelne Drittanbieter-P2P-Bibliothek als Kern. Systemnahe, modulare Android-Bausteine:
+- NSD/DNS-SD/mDNS für Geräte im selben WLAN.
+- Wi-Fi Direct für direkte lokale Verbindungen ohne vorhandenen Router.
+- Bluetooth RFCOMM als optionaler Nähe-Kanal.
+- Direkte Socket-Verbindungen mit zu prüfendem TLS-/Geräteidentitätskonzept als gemeinsamer Transport, sobald eine direkte Route existiert.
+
+Google Nearby Connections wird wegen Google-Play-Dienste-SDK und dokumentierter Erhebung von Nutzungs-/Gerätemetriken nicht als Kernabhängigkeit empfohlen. libp2p-Hole-Punching und WebRTC/ICE werden nicht als Kernlösung freigegeben, solange Koordinations-/Discovery- und Infrastrukturabhängigkeiten nicht mit der strikten Vorgabe vereinbar sind.
+
+**Android-Versionen:** Android 17 (API 37) führt laut aktueller Dokumentation ACCESS_LOCAL_NETWORK für Apps mit Target SDK 37+ ein; NSD bietet einen systemeigenen Geräteauswahldialog als datenschutzfreundliche Alternative für gezielte Auswahl. Ziel-SDK und Berechtigungsstrategie bleiben zu prüfen.
+
+**Wichtig – Vorrang der neuesten Nutzerentscheidung:** Ältere Handoff-Passagen zu WebRTC, STUN, Signalisierungsserver oder Relay-Fallback sind überholt. Für PEERfect gilt ausschließlich die später bestätigte strikte Direktarchitektur: kein STUN, TURN, Relay, Rendezvous, zentraler Signalisierungsdienst, DHT-/Bootstrap-Dienst oder Cloud-Fallback.
+
+**Status:** Dokumentenvergleich und Empfehlung abgeschlossen; keine Bibliothek endgültig freigegeben und keine App-Implementierung begonnen. Keine Builds oder GitHub Actions gestartet.
