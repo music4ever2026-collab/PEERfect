@@ -555,7 +555,7 @@ Die aktuelle Produktvorgabe ist in den betroffenen Konzeptdokumenten bereinigt: 
 - TLS-Identität wird an den zuvor bestätigten PEERfect-Geräteschlüssel bzw. dessen SPKI-Fingerprint gebunden. Keine beliebigen Zertifikate, kein Trust-all.
 - **Verbindliche Mindestversion: Android 10 (API 29).** TLS 1.3 ist die Mindestanforderung der SecureSession; kein stiller Downgrade auf TLS 1.2 und kein unsicherer Ersatzpfad. Android-Versionen unter API 29 werden nicht unterstützt.
 - TLS 1.3 0-RTT wird für PEERfect ausgeschlossen; Anwendungsdaten erst nach vollständigem Handshake.
-- Neue Geräte werden nicht allein durch Anzeigenamen oder Profilzugehörigkeit vertraut. Mehrgeräte-Delegation benötigt noch eine eigene Freigabe.
+- **Verbindliches Mehrgeräte-Vertrauensmodell:** Jedes neue Gerät ist eine eigenständige Identität und muss von jedem bestehenden Kontakt einzeln und ausdrücklich freigegeben werden. Keine automatische Vertrauensübertragung durch das bisherige Gerät, andere Kontakte, Profilzugehörigkeit oder Anzeigenamen; keine Profil-Root-Key-Delegation. Bis zur individuellen Freigabe erhält das neue Gerät keinen Zugriff auf die Daten des jeweiligen Kontakts.
 - Wiederverbindung und Transportwechsel erzeugen eine neue vollständig authentisierte Session.
 - Nachrichten-IDs, Session-IDs, Nonces, Sequenzzähler, Deduplizierung und bestätigte Datei-Chunks schützen vor Replay und doppelter Verarbeitung.
 - Lokale Sperre und signierte Widerrufsverteilung sind vorgesehen. Ohne zentrale Infrastruktur gibt es keine sofortige globale Widerrufszustellung an offline befindliche Kontakte; diese Grenze ist ausdrücklich dokumentiert.
@@ -563,12 +563,12 @@ Die aktuelle Produktvorgabe ist in den betroffenen Konzeptdokumenten bereinigt: 
 ### Offene Entscheidungen vor Implementierung
 
 1. **Erledigt:** Mindest-Android-Version Android 10 (API 29); TLS 1.3 verbindlich.
-2. Mehrgeräte-Vertrauensmodell (Einzelbestätigung je Kontakt oder gesonderte Profil-Root-Key-Delegation).
+2. **Erledigt:** Jedes neue Gerät muss von jedem bestehenden Kontakt einzeln freigegeben werden; keine automatische Delegation.
 3. Keystore-/JSSE-Machbarkeit für gegenseitiges TLS mit exakt gepinnten Geräte-Zertifikaten.
 4. Zertifikatsprofil und sichere TrustManager-Prüfung.
 5. Schlüsselwechselintervall, Ablauf und Widerrufssynchronisierung.
 6. Recovery bei Verlust aller Geräte.
 
-**Erledigt in dieser Dokumentationsrunde:** Mindestversion Android 10 (API 29) nach Nutzerfreigabe verbindlich festgelegt und in SecureSession-Architektur sowie Handoff dokumentiert; Branch und Handoff geprüft; Ping- und Verbindungsmanager-Dokumente gelesen; aktueller Branch mit Übergabe-Head verglichen (keine neuen Commits vor Arbeitsbeginn); offizielle Android-/TLS-/NIST-Dokumentation recherchiert; SecureSession-Architektur auf `development` angelegt; dieses Handoff ergänzt.
+**Erledigt in dieser Dokumentationsrunde:** Mindestversion Android 10 (API 29) sowie Einzelbestätigung jedes neuen Geräts durch jeden bestehenden Kontakt nach Nutzerfreigabe verbindlich festgelegt und in SecureSession-Architektur sowie Handoff dokumentiert; Branch und Handoff geprüft; Ping- und Verbindungsmanager-Dokumente gelesen; aktueller Branch mit Übergabe-Head verglichen (keine neuen Commits vor Arbeitsbeginn); offizielle Android-/TLS-/NIST-Dokumentation recherchiert; SecureSession-Architektur auf `development` angelegt; dieses Handoff ergänzt.
 
 **Nicht durchgeführt:** Keine App-Implementierung, kein Prototyp, keine Builds, keine Tests und keine GitHub Actions gestartet. `main` blieb unangetastet.
