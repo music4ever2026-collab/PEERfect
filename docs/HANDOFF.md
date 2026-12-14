@@ -478,3 +478,20 @@ Die Recherche ist in [docs/TECHNISCHE_MACHBARKEIT_DIREKTVERBINDUNGEN.md](TECHNIS
 **Wichtiger Zielkonflikt:** Vollständige Infrastrukturunabhängigkeit und automatische regelmäßige Onlineanzeige/zuverlässige Zustellung über beliebige Internetnetze sind mit den bisher bestätigten Mitteln nicht gleichzeitig allgemein erreichbar. Die Recherche ändert die Nutzerentscheidung nicht; keine Infrastruktur wird ohne ausdrückliche Freigabe ergänzt.
 
 **Status:** Dokumentationsbasierte Vorprüfung abgeschlossen; kein Praxistest und keine Implementierung. Vor Architekturfreigabe muss der Zielkonflikt bewusst entschieden werden. Keine Builds oder GitHub Actions gestartet.
+
+
+## Ergänzung vom 14.12.2026 – Praxistestplan und PEERfect-Ping
+
+Der geplante Praxistest mit zwei Android-Geräten ist in [docs/PRAXISTESTPLAN_DIREKTVERBINDUNGEN_UND_PING.md](PRAXISTESTPLAN_DIREKTVERBINDUNGEN_UND_PING.md) dokumentiert.
+
+**Neue Produktfestlegung zum Ping:**
+- Eine PEERfect-Ping-Anfrage ist eine authentisierte App-zu-App-Anfrage an einen bestätigten Kontakt.
+- Wenn das Zielgerät die Anfrage empfängt und antworten kann, meldet es seinen aktuell freigegebenen Status zurück: Online, Beschäftigt, Offline oder – bei aktivem „Als Offline anzeigen“ – ausschließlich den geschützten/verborgenen Status ohne Offenlegung des tatsächlichen Präsenzstatus.
+- „Beschäftigt“ verhindert die Ping-Antwort nicht; es ist eine Statusinformation, keine Verbindungssperre.
+- Eine ausbleibende Antwort ergibt „Unbekannt“, niemals automatisch „Offline“.
+- Antworten sollen an Anfragekennung/Nonce und Geräteidentität gebunden sowie kryptografisch authentisiert und zeitlich frisch sein. Alte Antworten dürfen nicht als aktueller Status gelten.
+- Ping-Frequenz und Wiederholungen müssen Akku, Datenvolumen und Privatsphäre berücksichtigen.
+
+**Praxistestmatrix:** Gleiches WLAN, isoliertes Gast-WLAN, unterschiedliche WLANs, WLAN/Mobilfunk, Mobilfunk/Mobilfunk, IPv4, IPv6, Dual Stack, Netzwechsel, Vordergrund, Hintergrund, Energiesparen, ausgeschaltetes/force-gestopptes Gerät und Bluetooth-Nähe.
+
+**Status:** Testplan dokumentiert; noch nicht auf Geräten ausgeführt. Keine App-Implementierung, Builds oder GitHub Actions gestartet. Die strikte Infrastrukturvorgabe bleibt unverändert.
