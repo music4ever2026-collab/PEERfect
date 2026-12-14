@@ -419,3 +419,79 @@ Bis diese Punkte geklärt und die TLS-/Keystore-Machbarkeit nachgewiesen sind, b
 **Nicht durchgeführt:** App-Code, Bibliotheksintegration, Prototyp, Build, Tests oder GitHub Actions.
 
 **Nächster Schritt:** Die offenen Produkt- und Sicherheitsentscheidungen gemeinsam festlegen. Danach kann ein eng begrenzter Machbarkeitstest für Android Keystore + gegenseitiges TLS 1.3 + exaktes Geräte-Key-Pinning geplant werden. Erst nach erfolgreichem Review wird die Implementierung freigegeben.
+
+
+---
+
+## 16. Rechercheergebnis – Android Keystore als TLS-Schlüsselquelle
+
+**Recherche-Stand: 14.12.2026.** Dieser Abschnitt dokumentiert eine Quellcode-/Dokumentationsprüfung, keinen ausgeführten Geräte- oder Interoperabilitätstest.
+
+### 16.1 Wesentliche technische Erkenntnis
+
+Die geprüfte Conscrypt-TLS-Implementierung verwendet bei der lokalen Zertifikatsauswahl den öffentlichen JSSE-Vertrag `X509KeyManager`:
+
+1. Conscrypt fordert einen passenden Client- bzw. Server-Alias an.
+2. Es liest über `getPrivateKey(alias)` den `PrivateKey`-Verweis und über `getCertificateChain(alias)` die öffentliche Zertifikatskette.
+3. Für den TLS-Stack wird der private Schlüssel über `OpenSSLKey.fromPrivateKeyForTLSStackOnly(...)` eingebunden.
+4. Für nicht exportierbare JCA-Schlüssel sieht Conscrypt einen Wrapper vor, der Signatur-/Kryptografieoperationen an die `Signature`-/`Cipher`-Implementierung delegiert, welche den übergebenen Schlüssel akzeptiert.
+
+Das ist der entscheidende Architekturhinweis: Der TLS-Stack muss den privaten Schlüssel nicht als PKCS#8-Bytes erhalten. Er kann mit dem Keystore-`PrivateKey`-Objekt arbeiten und die Signatur an den zuständigen JCA-Provider delegieren. Der Quellcode belegt diesen Integrationsweg in Conscrypt; er beweist allein noch nicht, dass jede OEM-Implementierung auf Android 10/API 29 ihn fehlerfrei unterstützt.
+
+Referenzen:
+- Conscrypt `NativeSsl.setCertificate` und Übergabe des PrivateKey-Verweises an den TLS-Stack: https://github.com/google/conscrypt/blob/master/common/src/main/java/org/conscrypt/NativeSsl.java
+- Conscrypt `OpenSSLKey.fromPrivateKeyForTLSStackOnly`: https://android.googlesource.com/platform/external/conscrypt/+/02cbb48fb78f11bd9b52b41d0ff4f40482f1a07f/common/src/main/java/org/conscrypt/OpenSSLKey.java
+- EC-Schlüssel-Wrapper und Delegation an JCA Signature/Cipher: https://android.googlesource.com/platform/external/conscrypt/+/2e7702f1/common/src/main/java/org/conscrypt/OpenSSLECPrivateKey.java
+- Android Keystore: private Schlüsselmaterial ist nicht zugänglich; `KeyStore.getKey` liefert den Schlüsselverweis: https://developer.android.com/reference/android/security/keystore/KeyGenParameterSpec
+
+### 16.2 Zertifikatserzeugung – wichtige Randbedingung
+
+Android erzeugt für ein asymmetrisches Keystore-Schlüsselpaar einen X.509-Zertifikatseintrag. Ohne Attestierungsanforderung kann dieser selbstsigniert sein. Die Android-Dokumentation nennt aber Bedingungen für eine gültige Selbstsignatur: Der Schlüssel muss zum Signieren berechtigt sein, die Verwendung darf nicht an eine Benutzer-Authentisierung gebunden sein, der Schlüssel muss zum Signaturzeitpunkt gültig sein und ein geeigneter Digest muss freigegeben sein.
+
+Für PEERfect folgt daraus:
+
+- Der Geräteschlüssel muss TLS-Signaturen ohne interaktive Biometrie-/PIN-Abfrage im Hintergrund ausführen können. Das ist eine bewusste Produkt-/Sicherheitsabwägung; Gerätesperre und Android Keystore bleiben dennoch aktiv.
+- `PURPOSE_SIGN` und mindestens der für ECDSA P-256 benötigte Digest SHA-256 müssen zugelassen sein.
+- Die erzeugte Zertifikatskette und die tatsächliche Selbstsignatur müssen zur Laufzeit geprüft werden; ein vorhandenes Zertifikat ist nicht automatisch ein gültig selbstsigniertes Zertifikat.
+- Zertifikatssubjekt, Seriennummer, Gültigkeitszeitraum und Key-Usage müssen explizit geprüft bzw. passend erzeugt werden. Der Android-generierte Standardzertifikatseintrag darf nicht ungeprüft als vollständiges PEERfect-Zertifikatsprofil gelten.
+- Das Zertifikat ist nur Transportmaterial. Die eigentliche Vertrauensentscheidung bleibt der exakte SPKI-Fingerprint-Abgleich gegen den zuvor individuell freigegebenen Kontakt-Geräteschlüssel.
+
+Referenzen:
+- Android `KeyGenParameterSpec`, X.509-Eintrag, Selbstsignatur und Bedingungen: https://developer.android.com/reference/android/security/keystore/KeyGenParameterSpec
+- Android Keystore – Erzeugung und Nicht-Exportierbarkeit: https://developer.android.com/privacy-and-security/keystore
+
+### 16.3 KeyManager-Strategie
+
+Die Architektur wird für den Machbarkeitstest präzisiert:
+
+- **Erster Prüfpfad:** Standard-`KeyManagerFactory` mit dem Android-Keystore-Eintrag; prüfen, ob der auf Android 10/API 29 verfügbare Provider den erwarteten Alias, die Zertifikatskette und den nicht exportierbaren EC-Schlüssel korrekt bereitstellt.
+- **Kontrollierter Alternativpfad:** eigener öffentlicher `X509ExtendedKeyManager`, der ausschließlich den zuvor ausgewählten Keystore-Alias liefert und `getPrivateKey` direkt aus `KeyStore.getKey(alias, null)` zurückgibt. Er darf keine privaten Schlüsselbytes erzeugen, serialisieren oder zwischenspeichern.
+- Beide Rollen müssen abgedeckt sein: Client-Authentisierung und Server-Authentisierung mit verpflichtender Client-Authentisierung auf der Serverseite.
+- Keine internen/versteckten Conscrypt-Klassen oder privaten Android-APIs verwenden.
+
+### 16.4 Zertifikats- und TrustManager-Prüfung
+
+Ein selbstsigniertes Geräte-Zertifikat wird nicht über eine allgemeine öffentliche CA-Kette vertraut. Die spätere TrustManager-Implementierung muss stattdessen eng begrenzt prüfen:
+
+- Zertifikat ist syntaktisch korrekt und zeitlich gültig.
+- Zertifikat enthält den erwarteten EC-P-256-Public-Key.
+- Die Zertifikatssignatur ist gültig; ungültig signierte Keystore-Standardzertifikate werden abgewiesen.
+- Key Usage erlaubt digitale Signaturen; zusätzliche EKU-/Profilregeln werden vor der Implementierung festgelegt und auf API 29 praktisch geprüft.
+- SHA-256-SPKI-Fingerprint stimmt exakt mit dem pro Kontakt freigegebenen Geräte-Fingerprint überein.
+- Geräte-ID, Schlüsselversion und Kontaktfreigabe stimmen zusätzlich im PEERfect-Handshake überein.
+- Unbekannte oder nicht freigegebene Schlüssel führen zum Abbruch. Kein Trust-all, keine stillen Ausnahmen und kein Downgrade.
+
+### 16.5 Geplanter Machbarkeitstest – noch nicht ausgeführt
+
+1. API-29-Referenzgerät bzw. API-29-Testsystem und mindestens ein neueres Android-Gerät.
+2. EC-P-256-Schlüsselpaar im Android Keystore erzeugen; prüfen, dass `PrivateKey.getEncoded()` keinen exportierbaren Schlüssel liefert und die Signaturfunktion dennoch arbeitet.
+3. Zertifikatskette, Selbstsignatur, Gültigkeit, Key Usage und SPKI-Fingerprint inspizieren.
+4. Standard-`KeyManagerFactory` testen; Alias, Zertifikat und Keystore-Schlüssel im TLS-Handshake verwenden.
+5. Falls der Standardpfad scheitert oder nicht kontrollierbar genug ist: denselben Test mit eigenem `X509ExtendedKeyManager` wiederholen.
+6. Gegenseitige TLS-1.3-Authentisierung in beiden Rollen prüfen: A als Client/B als Server und umgekehrt.
+7. Negativtests: falscher Pin, unbekanntes Zertifikat, abgelaufenes Zertifikat, fehlendes Client-Zertifikat, falsche Geräte-ID, widerrufener Schlüssel und TLS-1.2-only-Gegenstelle.
+8. Auf mehreren Herstellern/Keystore-Sicherheitsstufen wiederholen; StrongBox nur als optionale zusätzliche Schutzstufe behandeln.
+
+**Abnahmekriterien:** TLS 1.3 in beiden Rollen; gegenseitige Zertifikatsauthentisierung; exakt gepinnter SPKI-Schlüssel; erfolgreiche Signatur mit nicht exportierbarem Keystore-Schlüssel; kein Schlüsselmaterial außerhalb des Keystores; alle Negativtests brechen geschlossen ab.
+
+**Status nach der Recherche:** Der reguläre Android-/Conscrypt-JSSE-Weg ist technisch plausibel und durch den Conscrypt-Quellcode als Integrationsmuster gestützt. Eine Freigabe für Implementierung ist noch nicht erteilt. Der API-29-Gerätetest und das konkrete Zertifikats-/TrustManager-Profil bleiben zwingend offen. Keine App-Implementierung, kein Prototyp, keine Builds, keine Tests und keine GitHub Actions wurden gestartet.
