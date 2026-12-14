@@ -132,7 +132,7 @@ Für direkte TCP-Sockets wird die Android-Plattformimplementierung über standar
 
 Android dokumentiert TLS 1.3 für `SSLContext`, `SSLSocket` und `SSLEngine` ab API 29 (Android 10). Die Plattform nutzt Conscrypt als TLS-/Kryptografieimplementierung. Es sollen öffentliche Plattform-APIs verwendet werden, keine internen Conscrypt-Klassen.
 
-**Empfehlung:** TLS 1.3 als Mindestanforderung für SecureSession prüfen und bei nicht unterstützten Geräten keinen stillen Downgrade durchführen. Ob PEERfect deshalb mindestens Android API 29 voraussetzt, ist eine noch offene Produkt-/Kompatibilitätsentscheidung. TLS 1.2 darf nur nach ausdrücklicher Sicherheitsentscheidung als getrennt bewertete Kompatibilitätsstufe hinzukommen.
+**Verbindliche Produktentscheidung:** PEERfect unterstützt Android **10 (API 29) und höher**. API 29 ist die Mindestversion, damit TLS 1.3 über die öffentlichen Android-JSSE-APIs als einheitliche Grundlage vorausgesetzt werden kann. SecureSession verlangt TLS 1.3; ein stiller Downgrade auf TLS 1.2 oder ein unsicherer Ersatzpfad ist ausgeschlossen. Geräte unter Android 10 werden nicht unterstützt.
 
 ### 5.2 Gegenseitige TLS-Authentisierung
 
@@ -369,7 +369,7 @@ Tests werden dokumentiert; keine Build-/Action-Ausführung ohne ausdrückliche F
 
 ## 13. Offene Entscheidungen vor Implementierung
 
-1. Mindest-Android-Version: Ist API 29+ als Voraussetzung für TLS 1.3 akzeptabel?
+1. **Erledigt:** Mindest-Android-Version ist Android 10 (API 29). TLS 1.3 ist verbindliche SecureSession-Mindestanforderung; kein stiller Downgrade.
 2. Mehrgerätevertrauen: jedes neue Gerät einzeln bestätigen oder später eine gesonderte Profil-Root-Key-/Delegationshierarchie entwerfen?
 3. Schlüsselwechselintervall und Gültigkeitsdauer.
 4. Konkrete Android-KeyStore-/JSSE-Kompatibilität mit gegenseitigem TLS und gepinnten selbstsignierten Geräte-Zertifikaten.
