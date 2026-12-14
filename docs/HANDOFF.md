@@ -657,3 +657,25 @@ Die Recherche und der Architekturvorschlag stehen in [docs/ARCHITEKTUR_SECURESES
 5. Nutzerhinweis auf lokale Daten, die vor Gerätewechsel noch nicht synchronisiert wurden.
 
 **Status:** Recherche und Vorschlag dokumentiert; keine dieser offenen Produktentscheidungen als verbindlich festgelegt. Keine Implementierung, kein Prototyp, keine Builds, keine Tests und keine GitHub Actions. main blieb unangetastet.
+
+
+## Ergänzung vom 14.12.2026 – Profil-Recovery und Smartphone-Wechsel entschieden
+
+**Neue verbindliche Produktentscheidung:** Variante A eines separaten Profil-Recovery-Schlüssels ist angenommen.
+
+- Bei der Ersteinrichtung wird zusätzlich zur Geräteidentität eine zufällige, offline aufzubewahrende Profil-Recovery-Autorität erzeugt.
+- Der Recovery-Schlüssel bleibt getrennt vom Geräteschlüssel, TLS, TSL1 und APK-Signierung; er wird nicht an Server/Cloud übertragen und nicht in Android Auto Backup aufgenommen.
+- Beim Smartphone-Wechsel erzeugt das neue Gerät eine neue Geräte-ID und einen eigenen nicht exportierbaren Android-Keystore-Schlüssel. Der alte private Geräteschlüssel wird niemals kopiert.
+- Der Recovery-Schlüssel beweist kryptografisch die Kontinuität der bisherigen Profilidentität.
+- **Jeder bestehende Kontakt muss das neue Gerät weiterhin einzeln und ausdrücklich annehmen.** Der Recovery-Nachweis ersetzt keine Kontaktfreigabe und gewährt vor Annahme keinen Zugriff auf Chats, Gruppen, Anrufe oder Dateien.
+- Vorgesehene Kontaktmeldung: „[Anzeigename] hat sein Smartphone gewechselt und möchte wieder mit dir verbunden werden.“
+- Aktionen: **„Benutzer wieder annehmen“** oder **„Ablehnen“**. Ergänzend darf „Profil-Recovery erfolgreich verifiziert“ angezeigt werden.
+- Ohne Recovery-Schlüssel und ohne vertrauenswürdiges Altgerät ist die alte Profilidentität nicht sicher wiederherstellbar; dann ist eine neue Identität mit erneuter Kontaktbestätigung erforderlich.
+- Der Recovery-Schlüssel stellt keine lokalen Nachrichten oder Dateien wieder her. Datenmigration bleibt getrennt.
+- Die strikte Direktarchitektur ohne zentrale Dienste oder Fallbacks bleibt unverändert.
+
+**Offen:** Recovery-Format/Kodierung, sichere Anzeige und Eingabe, Rotation/Widerruf des Recovery-Vertrauensankers, Replay-/Parallel-Anfragebehandlung und separates Datenbackup.
+
+**Arbeitsstand:** development wurde vor der Änderung mit dem zuletzt bekannten Head 912bfdfada6c6b9974d86509647acfa23faccef3 verglichen: identisch, keine fremden neuen Commits. Beide Dokumente wurden frisch aus development abgerufen und ihre Blob-SHAs vor der Änderung geprüft. Nur Architekturentwurf und Handoff werden ergänzt.
+
+**Nicht durchgeführt:** Keine App-Implementierung, kein Prototyp, keine Builds, keine Tests und keine GitHub Actions. main blieb unangetastet.
