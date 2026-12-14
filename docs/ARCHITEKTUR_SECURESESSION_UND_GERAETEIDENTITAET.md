@@ -49,7 +49,16 @@ Vorgesehener Ablauf:
 - Die Gerätefreigabe wird lokal protokolliert und bei nächster direkter Verbindung mit betroffenen Kontakten synchronisiert.
 - Ohne gültigen Autorisierungsnachweis bzw. erforderliche Bestätigung bleibt das Gerät unbekannt.
 
-**Noch zu bestätigende Produktentscheidung:** Ob ein neues Gerät künftig durch ein bereits vertrauenswürdiges Gerät für alle Kontakte delegiert werden darf oder ob jeder Kontakt das neue Gerät einzeln bestätigen muss. Die sicherere und einfachere Ausgangsregel ist die ausdrückliche Bestätigung des neuen Geräts durch den jeweiligen Kontakt. Eine globale Profil-Root-Key-Hierarchie wird nicht stillschweigend eingeführt; sie benötigt einen eigenen Entwurf für Recovery, Delegation und Widerruf.
+**Verbindliche Produktentscheidung – Einzelbestätigung pro Kontakt:**
+
+- Jedes neue Gerät ist eine eigenständige kryptografische Identität und startet bei allen Kontakten als unbekannt.
+- **Jeder bestehende Kontakt muss das neue Gerät einzeln und ausdrücklich freigeben.** Eine Freigabe durch einen anderen Kontakt oder durch das bisherige Gerät gilt nicht automatisch für weitere Kontakte.
+- Die Freigabe bindet mindestens die neue Geräte-ID und den vollständigen öffentlichen Schlüssel-Fingerprint an genau den bestätigenden Kontakt.
+- Ein bereits vertrauenswürdiges Gerät darf die Vorstellung des neuen Geräts über einen authentisierten direkten Kontaktweg übermitteln. Diese Vorstellung ersetzt niemals die eigene Bestätigung durch den jeweiligen Kontakt.
+- Bis zur individuellen Bestätigung gibt es keine SecureSession und keinen Zugriff des neuen Geräts auf Chat-, Gruppen-, Anruf- oder Dateidaten dieses Kontakts.
+- Eine Profil-Root-Key-Delegation oder globale Vertrauensvererbung wird nicht verwendet. Auch spätere Änderungen daran benötigen eine neue ausdrückliche Architekturentscheidung.
+
+Diese Regel erhöht den Einrichtungsaufwand, verhindert aber, dass die Kompromittierung oder unberechtigte Freigabe eines einzelnen Geräts automatisch alle Kontakte freischaltet.
 
 ---
 
@@ -370,7 +379,7 @@ Tests werden dokumentiert; keine Build-/Action-Ausführung ohne ausdrückliche F
 ## 13. Offene Entscheidungen vor Implementierung
 
 1. **Erledigt:** Mindest-Android-Version ist Android 10 (API 29). TLS 1.3 ist verbindliche SecureSession-Mindestanforderung; kein stiller Downgrade.
-2. Mehrgerätevertrauen: jedes neue Gerät einzeln bestätigen oder später eine gesonderte Profil-Root-Key-/Delegationshierarchie entwerfen?
+2. **Erledigt:** Jedes neue Gerät muss von jedem bestehenden Kontakt einzeln freigegeben werden. Keine automatische Vertrauensübertragung und keine Profil-Root-Key-Delegation.
 3. Schlüsselwechselintervall und Gültigkeitsdauer.
 4. Konkrete Android-KeyStore-/JSSE-Kompatibilität mit gegenseitigem TLS und gepinnten selbstsignierten Geräte-Zertifikaten.
 5. Exaktes Zertifikatsprofil (Key Usage, Extended Key Usage, Gültigkeit, Geräte-ID-Bindung).
@@ -403,7 +412,7 @@ Bis diese Punkte geklärt und die TLS-/Keystore-Machbarkeit nachgewiesen sind, b
 
 **Als Architekturvorschlag ausgearbeitet:** Geräteidentität, gegenseitige Authentisierung, Android Keystore, TLS 1.3/mTLS, Zertifikatsbindung, Mehrgeräte-Grundmodell, Schlüsselwechsel/Widerruf, Replay-Schutz, Session-Neuaufbau, Wiederaufnahme und Bedrohungsmodell.
 
-**Bereits verbindlich entschieden:** Mindest-Android-Version Android 10 (API 29), TLS 1.3 als SecureSession-Mindestanforderung.
+**Bereits verbindlich entschieden:** Mindest-Android-Version Android 10 (API 29), TLS 1.3 als SecureSession-Mindestanforderung sowie Einzelbestätigung jedes neuen Geräts durch jeden bestehenden Kontakt.
 
 **Noch nicht abschließend freigegeben:** Mehrgeräte-Delegation, konkrete Zertifikats-/TrustManager-Implementierung, Rotationstakt, Recovery und Widerrufsverteilung.
 
