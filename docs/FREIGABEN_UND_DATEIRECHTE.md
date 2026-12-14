@@ -68,14 +68,15 @@ Wenn Upload erlaubt ist:
 - Laufende Übertragungen werden nach verbindlichem Widerruf gestoppt.
 - Bereits vollständig heruntergeladene Dateien bleiben auf Empfängergeräten vorhanden; PEERfect erklärt dies beim Widerruf verständlich.
 
-## 8. P2P-Übertragung und Offline-Verhalten
+## 8. Direkte Übertragung und Offline-Verhalten
 
-- Dateiinhalt wird ausschließlich direkt zwischen berechtigtem Empfängergerät und Eigentümergerät übertragen.
-- STUN zur Ermittlung direkter Verbindungswege ist erlaubt. Der Signalisierungsdienst vermittelt nur Verbindungsinformationen.
-- Kein TURN, kein Relay, kein zentraler Dateispeicher.
-- Ist keine direkte Verbindung möglich oder ein Gerät offline, pausiert der Transfer und wartet auf einen späteren Versuch.
-- Transfers nutzen verschlüsselte, nummerierte Datenblöcke, Integritätsprüfung und gespeicherten Fortschritt.
-- Nach Unterbrechung wird nur der fehlende Teil fortgesetzt, wenn Datei-ID, Version und Integritätsdaten unverändert passen.
+- Dateiinhalt wird ausschließlich über eine direkte, authentisierte SecureSession zwischen berechtigtem Empfängergerät und Eigentümergerät übertragen.
+- Discovery und Transport verwenden ausschließlich freigegebene direkte Android-Wege (z. B. NSD/mDNS im selben WLAN, Wi-Fi Direct, Bluetooth RFCOMM oder einen bereits bekannten und direkt erreichbaren Endpunkt).
+- Es gibt keine zentrale PEERfect-Infrastruktur und keine fremde Vermittlung: kein Server, Verzeichnis, Signalisierungsdienst, STUN, TURN, Relay, Rendezvous, DHT, Bootstrap oder Cloud-Zwischenspeicher.
+- Einladungs- und Verbindungsdaten werden direkt, persönlich oder lokal zwischen den Geräten ausgetauscht (z. B. QR-Code, Link als statisches Einladungspaket oder lokale Geräteerkennung). Ein externer Kanal darf nur zum Teilen eines Einladungspakets dienen, niemals als PEERfect-Transport.
+- Ist keine direkte Verbindung möglich oder ein Gerät nicht erreichbar, pausiert der Transfer und wartet auf eine neue direkte Gelegenheit.
+- Transfers nutzen verschlüsselte, nummerierte Datenblöcke, Integritätsprüfung und lokal gespeicherten Fortschritt.
+- Nach Unterbrechung wird nur der fehlende Teil fortgesetzt, wenn Datei-ID, Version, Transfer-ID und Integritätsdaten unverändert passen und eine neue SecureSession vollständig authentisiert wurde.
 - Ändert sich die Quelldatei während des Transfers, werden alte und neue Inhalte nicht vermischt. Es beginnt ein separater Transfer.
 - Android-Hintergrundbetrieb benötigt geeignete, sichtbare und systemkonforme Mechanismen. Dauerhafte Erreichbarkeit ausgeschalteter oder vom Betriebssystem beendeter Geräte wird nicht versprochen.
 
@@ -107,7 +108,7 @@ Wenn Upload erlaubt ist:
 
 ## 12. Noch offene technische Entscheidungen
 
-1. Android-/WebRTC-Bibliothek und Gerätekompatibilität für direkte Datenkanäle.
+1. Android-System-APIs und direkte Socket-/TLS-Transportkompatibilität für SecureSession prüfen.
 2. Protokoll für Freigabe-Metadaten, Gerätebindung, Widerruf und Operationskennungen.
 3. Android-Speicherstrategie und Zugriff auf lokale Dateien.
 4. Papierkorb und Wiederherstellung auf dem Eigentümergerät.
@@ -116,7 +117,7 @@ Wenn Upload erlaubt ist:
 
 ## 13. Verbindlicher Produktstand
 
-**Festgelegt:** Persönliche lokale Dateibereiche; privat als Standard; Freigabe an ausgewählte Personen oder eine konkrete Gruppe; keine automatische Berechtigung durch Gruppenmitgliedschaft; keine automatische Aufnahme künftiger Gruppenmitglieder; drei Empfängerrechte: Ansehen und Herunterladen standardmäßig an, Hochladen standardmäßig aus; keinerlei Löschrecht für Empfänger; Ordnervererbung mit kontrollierten Ausnahmen; kein Weiterteilen fremder Freigaben; Upload als neue Datei auf dem Gerät des Zielordner-Eigentümers; kein stilles Überschreiben; Löschrecht ausdrücklich und standardmäßig aus; Widerruf stoppt künftige Zugriffe, nicht bereits gespeicherte Kopien; ausschließlich direkte verschlüsselte P2P-Transfers ohne Cloud, TURN oder Relay; Offline-Geräte führen zu wartenden Transfers.
+**Festgelegt:** Persönliche lokale Dateibereiche; privat als Standard; Freigabe an ausgewählte Personen oder eine konkrete Gruppe; keine automatische Berechtigung durch Gruppenmitgliedschaft; keine automatische Aufnahme künftiger Gruppenmitglieder; drei Empfängerrechte: Ansehen und Herunterladen standardmäßig an, Hochladen standardmäßig aus; keinerlei Löschrecht für Empfänger; Ordnervererbung mit kontrollierten Ausnahmen; kein Weiterteilen fremder Freigaben; Upload als neue Datei auf dem Gerät des Zielordner-Eigentümers; kein stilles Überschreiben; Löschrecht für Empfänger existiert grundsätzlich nicht; Widerruf stoppt künftige Zugriffe, nicht bereits gespeicherte Kopien; ausschließlich direkte verschlüsselte P2P-Transfers ohne jegliche zentrale oder fremde Vermittlungsinfrastruktur; Offline-Geräte führen zu wartenden Transfers.
 
 **Noch nicht umgesetzt:** Keine App-Dateien, Datenmodelle, Builds oder GitHub Actions. Dieses Dokument ist die Produkt- und Architekturvorgabe für die spätere Implementierung.
 
