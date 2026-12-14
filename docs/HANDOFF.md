@@ -623,3 +623,37 @@ Die detaillierte Spezifikation steht in [docs/ARCHITEKTUR_SECURESESSION_UND_GERA
 **Status:** Profil und TrustManager als konkreter Vorschlag dokumentiert; Zertifikatsgültigkeit von zwei Jahren ist noch nicht als Produktentscheidung bestätigt. Noch keine Implementierung, kein Prototyp, kein Geräte-/Emulatortest, keine Builds und keine GitHub Actions. `main` blieb unangetastet.
 
 **Nächster Schritt:** Zertifikatsketten-Ersetzung und TLS-mTLS-KeyManager/TrustManager auf API 29 praktisch nachweisen; danach Schlüsselrotation und Recovery entscheiden.
+
+
+## Ergänzung vom 14.12.2026 – Schlüsselrotation und Recovery voruntersucht
+
+Die Recherche und der Architekturvorschlag stehen in [docs/ARCHITEKTUR_SECURESESSION_UND_GERAETEIDENTITAET.md](ARCHITEKTUR_SECURESESSION_UND_GERAETEIDENTITAET.md), Abschnitt 18.
+
+**Wichtige Trennung:**
+- Zertifikatserneuerung mit unverändertem SPKI-Fingerprint ist keine Schlüsselrotation.
+- Reguläre Rotation bei noch verfügbarem Altschlüssel ist ein kontrollierter Übergang innerhalb derselben Geräteidentität.
+- Geräteverlust, Keystore-Verlust oder Kompromittierung erzeugen eine neue Geräteidentität; keine alte Schlüsselkontinuität vortäuschen.
+
+**Vorgeschlagene reguläre Rotation:**
+- Neues Schlüsselpaar direkt im Android Keystore, privater Schlüssel nicht exportierbar.
+- Geräte-ID bleibt für dieselbe Installation erhalten; Schlüsselversion steigt monoton.
+- Rotationsnachricht bindet alte/neue Schlüsselversion und Fingerprints, Geräte-ID und eindeutige Rotations-ID.
+- Alter Schlüssel signiert den Übergang, neuer Schlüssel beweist Besitz des neuen privaten Schlüssels.
+- Kontakte prüfen den Übergang gegen ihren bereits bestätigten alten Schlüssel.
+- Ob jeder Kontakt jede reguläre Rotation ausdrücklich bestätigen muss oder ein enger Kontinuitätsablauf genügt, ist noch offen. Bei Kompromittierungsverdacht reicht eine Signatur des alten Schlüssels ausdrücklich nicht.
+
+**Verbindliche Konsequenz bei Geräteverlust/Restore:**
+- Neues Gerät erhält neue Geräte-ID und neues Schlüsselpaar.
+- Jeder bestehende Kontakt muss das Ersatzgerät einzeln freigeben; keine automatische Übernahme durch App-Backup, Profil oder anderes Gerät.
+- Nach Wiederherstellung von App-Daten muss der Keystore-Alias geladen und der tatsächliche Besitz des passenden privaten Schlüssels per Signatur-Probe geprüft werden. Fehlt der Schlüssel oder passt er nicht, wird die Installation als neues Gerät behandelt und SecureSession bleibt bis zur Kontaktfreigabe gesperrt.
+- Android Auto Backup kann große Teile der App-Daten sichern; Cloud-Backup und direkte Geräteübertragung haben getrennte Regeln. Die PEERfect-Backup-Policy ist noch offen und muss OEM-/API-übergreifend getestet werden.
+- Ein optionales verschlüsseltes Nutzer-Datenarchiv wäre eine separate spätere Produktentscheidung und darf weder Geräteschlüssel noch globale Vertrauenswurzel enthalten.
+
+**Offene Produktentscheidungen:**
+1. Rotationsintervall bzw. Auslöser.
+2. Explizite Kontaktbestätigung jeder regulären Rotation oder begrenzter Kontinuitätsablauf.
+3. Umfang einer optionalen Nutzer-Datensicherung.
+4. Aufbewahrung alter öffentlicher Schlüssel/Rotationsnachweise.
+5. Nutzerhinweis auf lokale Daten, die vor Gerätewechsel noch nicht synchronisiert wurden.
+
+**Status:** Recherche und Vorschlag dokumentiert; keine dieser offenen Produktentscheidungen als verbindlich festgelegt. Keine Implementierung, kein Prototyp, keine Builds, keine Tests und keine GitHub Actions. main blieb unangetastet.
