@@ -296,7 +296,7 @@ Das neue Konzeptdokument [docs/KONTAKTE_EINLADUNGEN_GERAETE.md](KONTAKTE_EINLADU
 - Ohne vertrauenswürdiges Gerät und ohne gültiges Wiederherstellungspaket ist eine sichere Wiederherstellung nicht möglich; dann muss ein neues Konto erstellt werden. Keine Support-Hintertür und kein unsicherer Reset über den Anzeigenamen.
 - Konkrete Kryptobibliotheken, Schlüsselableitung und Wiederherstellungsformat benötigen vor Implementierung ein Sicherheitsreview.
 
-**Status:** Produktabläufe als Entwurf dokumentiert; noch nicht abschließend freigegeben sind Tokenlaufzeiten/Mehrfachverwendung, Wiederherstellungsformat, kryptografische Details, Missbrauchsschutz der Namenssuche und E2EE-Schlüsselwechsel beim Gerätewiderruf. Keine App-Implementierung, Builds oder GitHub Actions gestartet.
+**Status:** Produktabläufe als Entwurf dokumentiert; noch nicht abschließend freigegeben sind Tokenlaufzeiten/Mehrfachverwendung, Wiederherstellungsformat, kryptografische Details, Missbrauchsschutz von Einladungen und lokalen Kontaktanfragen und E2EE-Schlüsselwechsel beim Gerätewiderruf. Keine App-Implementierung, Builds oder GitHub Actions gestartet.
 
 **Nächste Schritte:** Konzept gemeinsam finalisieren; danach Token-/Geräte-/Wiederherstellungs-Datenmodell und Sicherheitsarchitektur ausarbeiten. Erst anschließend Implementierung planen.
 
