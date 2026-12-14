@@ -593,3 +593,87 @@ Der Pin muss vor dem Handshake aus dem lokalen Kontakt-/Gerätespeicher stammen 
 - Android Warnung vor unsicheren TrustManager-Implementierungen: https://developer.android.com/privacy-and-security/risks/unsafe-trustmanager
 - RFC 5280, insbesondere Key Usage, Extended Key Usage und Zertifikatsseriennummer: https://www.rfc-editor.org/rfc/rfc5280
 - BSI TR-02103, TLS-Zertifikatsprofile: https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/Publikationen/TechnischeRichtlinien/TR02103/BSI-TR-02103.pdf
+
+
+## 18. Schlüsselrotation und Wiederherstellung – technischer Vorschlag
+
+**Status dieses Abschnitts:** Recherche und Architekturvorschlag, noch keine verbindliche Produktfreigabe. Insbesondere Rotationsintervall, Bestätigungsablauf bei regulärer Rotation und Umfang eines möglichen Daten-Backups sind offen.
+
+### 18.1 Drei Vorgänge strikt unterscheiden
+
+PEERfect darf die folgenden Vorgänge nicht als denselben „Schlüsselwechsel“ behandeln:
+
+1. **Zertifikatserneuerung bei unverändertem Geräteschlüssel:** Der SPKI-Fingerprint bleibt gleich. Das ist keine neue Geräteidentität und keine kryptografische Schlüsselrotation.
+2. **Reguläre Rotation des Geräteschlüssels bei verfügbarer alter Schlüsselidentität:** Das bisherige Gerät kann den Wechsel noch mit dem bisher bestätigten Schlüssel nachweisen.
+3. **Geräteverlust, Keystore-Verlust oder vermutete Kompromittierung:** Der bisherige private Schlüssel steht nicht mehr sicher zur Verfügung. Eine kryptografische Kontinuität kann dann nicht behauptet werden.
+
+Die vorgeschlagene Zertifikatsgültigkeit von höchstens zwei Jahren aus Abschnitt 17 ist ausdrücklich nicht automatisch das Rotationsintervall des privaten Schlüssels.
+
+### 18.2 Reguläre Rotation bei noch verfügbarem Altschlüssel
+
+Vorgeschlagener Ablauf:
+
+- Das Gerät erzeugt das neue EC-P-256-Schlüsselpaar direkt im Android Keystore. Der neue private Schlüssel bleibt nicht exportierbar.
+- Die Geräte-ID bleibt bei einer Rotation derselben Geräteinstallation unverändert; die Schlüsselversion wird monoton erhöht.
+- Eine kanonisch serialisierte Rotationsnachricht bindet mindestens Profil-ID, Geräte-ID, alte und neue Schlüsselversion, alten und neuen SPKI-Fingerprint, Protokollversion und einen eindeutigen Rotationsbezeichner.
+- Der bisherige Geräteschlüssel signiert diese Rotationsnachricht. Der neue Schlüssel signiert zusätzlich einen Proof-of-Possession über denselben Rotationsbezeichner.
+- Kontakte prüfen die Signatur mit dem bisher lokal bestätigten Schlüssel, die neue Signatur mit dem neuen öffentlichen Schlüssel, die exakte Geräte-ID sowie die strikt höhere Schlüsselversion.
+- Ein Kontakt darf einen neuen Pin erst nach erfolgreicher Prüfung und dem vorgesehenen Bestätigungsablauf speichern. Der alte Schlüssel bleibt bis zum bestätigten Übergang als historischer Verifikationsschlüssel gespeichert, wird danach aber nicht mehr für neue Sessions zugelassen.
+- Ein Versionsrücksprung, doppelte Rotations-ID, nicht passender Gerätebezug oder ungültige Signatur führt zu Abbruch und Sicherheitswarnung.
+
+**Offene Sicherheitsentscheidung:** Eine Signatur des alten Schlüssels beweist Kontinuität nur unter der Annahme, dass der alte Schlüssel nicht kompromittiert ist. Bei vermuteter Kompromittierung darf eine damit signierte Rotation nicht als sicherer Beweis gelten. Es muss festgelegt werden, ob reguläre Rotationen von jedem Kontakt ausdrücklich bestätigt werden oder ob ein enger, zuvor festgelegter Kontinuitätsablauf genügt. Dieser Abschnitt entscheidet das noch nicht.
+
+### 18.3 Verlust, Zurücksetzen oder Kompromittierung eines Geräts
+
+- Ein Ersatzgerät erzeugt eine neue Geräte-ID und ein vollständig neues Schlüsselpaar im eigenen Android Keystore.
+- Der Ersatz erhält keinerlei automatische Vertrauensstellung durch Profilnamen, Google-Konto, App-Backup, QR-Link, ein anderes Gerät oder eine alte Geräte-ID.
+- Jeder bestehende Kontakt muss das Ersatzgerät einzeln und ausdrücklich freigeben. Dies entspricht der bereits verbindlichen Mehrgeräteentscheidung.
+- Wenn der alte Schlüssel nicht verfügbar ist, wird keine alte-zu-neue Schlüsselkontinuität behauptet.
+- Bei Kompromittierungsverdacht wird das alte Gerät lokal gesperrt, soweit noch möglich. Widerrufe werden signiert und bei der nächsten direkten Verbindung verteilt. Offline-Kontakte können den Widerruf mangels Infrastruktur erst später erhalten; eine sofortige globale Sperre wird nicht versprochen.
+- Ein verlorenes Gerät bleibt bis zur Kenntnis des Widerrufs durch einen entfernten Kontakt technisch möglicherweise noch authentisierbar. Diese dezentrale Grenze muss in der Sicherheitsanzeige verständlich bleiben.
+
+### 18.4 Android Keystore, Backup und Wiederherstellung
+
+Android Auto Backup kann standardmäßig einen großen Teil der App-Daten sichern. Sicherungsregeln müssen deshalb bewusst und getrennt für Cloud-Backup und direkte Geräteübertragung definiert werden. Ein deaktiviertes `android:allowBackup` allein ist auf Android 12+ nicht auf allen Herstellern ein verlässlicher Ausschluss sämtlicher Geräte-zu-Geräte-Übertragungen.
+
+Vorgeschlagene Sicherheitsregeln:
+
+- Private Android-Keystore-Schlüssel werden niemals als App-Datei exportiert oder als portables Backup behandelt.
+- Eine wiederhergestellte Datenbank, Geräte-ID, Zertifikatsdatei oder Konfigurationsdatei beweist nicht, dass der dazugehörige private Keystore-Schlüssel auf dem Zielgerät vorhanden ist.
+- Nach Restore muss die App den Keystore-Alias laden und eine echte Signatur-Probe mit dem erwarteten öffentlichen Schlüssel durchführen. Fehlt der Schlüssel, ist er ungültig oder passt der Public Key nicht, wird die alte Geräteidentität gesperrt und die Installation als neues Gerät behandelt.
+- Gerätegebundene Chiffrate, lokale Tokens und kryptografische Zustände, die ohne den ursprünglichen Keystore-Schlüssel nicht mehr nutzbar sind, dürfen nicht unbesehen wiederhergestellt und als gültig markiert werden.
+- Backup-Regeln müssen Cloud-Backup und Device-to-Device-Transfer separat prüfen; keine Wiederherstellung darf Kontaktfreigaben oder Gerätevertrauen auf ein neues Schlüsselpaar übertragen.
+- Ein optionales Datenarchiv für Nutzerinhalte wäre ein eigener, später zu entscheidender Vorgang. Es darf keine Geräteidentität, keinen TLS-Privatschlüssel und keine globale Vertrauenswurzel enthalten und darf die Einzelbestätigung jedes Kontakts nicht umgehen.
+
+Android dokumentiert sowohl die Steuerung von Auto-Backup-Inhalten als auch die getrennten Regeln für Cloud- und Geräteübertragung. Die genaue PEERfect-Backup-Policy und das Restore-Verhalten müssen auf API 29 und aktuellen Android-Versionen sowie auf mehreren OEM-Geräten getestet werden.
+
+### 18.5 Lokale Schlüssel- und Zustandsfehler
+
+Folgende Fälle müssen getrennt erkannt und fail-closed behandelt werden:
+
+- Keystore-Alias fehlt nach Neuinstallation/Restore.
+- Private-Key-Operation schlägt fehl oder der Schlüssel wurde dauerhaft invalidiert.
+- Zertifikat und Keystore-Public-Key passen nicht zusammen.
+- Schlüsselversion oder gespeicherter SPKI-Fingerprint stimmen nicht überein.
+- App-Daten wurden zurückgespielt, während der zugehörige Geräteschlüssel fehlt.
+- Gerät wurde ersetzt oder auf Werkseinstellungen zurückgesetzt.
+
+In keinem dieser Fälle darf PEERfect stillschweigend einen neuen Schlüssel unter alter Geräteidentität erzeugen oder den alten Pin überschreiben. Stattdessen: SecureSession blockieren, verständlichen Wiederherstellungsstatus anzeigen, neue Geräteidentität erzeugen und die erneute Einzelbestätigung durch Kontakte verlangen.
+
+### 18.6 Noch zu entscheidende Produktfragen
+
+1. Welches Ereignis löst eine reguläre Geräteschlüsselrotation aus: feste Cryptoperiod, Sicherheitsereignis oder beides?
+2. Muss jeder Kontakt eine reguläre, durch den alten Schlüssel signierte Rotation ausdrücklich bestätigen?
+3. Soll PEERfect nur Geräteeinstellungen und ungefährliche Metadaten sichern oder später auch ein separat verschlüsseltes Nutzer-Datenarchiv anbieten?
+4. Wie lange bleiben alte öffentliche Schlüssel und signierte Rotationsnachweise für die Prüfung historischer Nachrichten erhalten?
+5. Wie wird der Nutzer vor einem Gerätewechsel auf noch nicht synchronisierte lokale Daten hingewiesen?
+
+### 18.7 Offizielle technische Referenzen
+
+- Android Keystore: Schlüsselmaterial, Keystore-Schlüsselerzeugung und Zertifikatsverwaltung: https://developer.android.com/privacy-and-security/keystore
+- Android Auto Backup: Standardumfang, Backup-Regeln und getrennte Cloud-/Device-Transfer-Regeln: https://developer.android.com/identity/data/autobackup
+- Android KeyGenParameterSpec: dauerhafte Invalidierung bei bestimmten Authentisierungs-/Sperrbildschirmänderungen: https://developer.android.com/reference/android/security/keystore/KeyGenParameterSpec.Builder
+- Android KeyStore.setKeyEntry: Verhalten beim Ersetzen eines vorhandenen Alias: https://developer.android.com/reference/java/security/KeyStore#setKeyEntry(java.lang.String,java.security.Key,char[],java.security.cert.Certificate[])
+- Android Backup-Sicherheitsbest Practices: https://developer.android.com/privacy-and-security/risks/backup-best-practices
+
+**Status:** Schlüsselrotation und Recovery technisch voruntersucht und als Vorschlag festgehalten. Noch keine verbindliche Entscheidung zum Rotationsintervall, zur Kontaktbestätigung regulärer Rotationen oder zu Nutzer-Datenarchiven. Keine App-Implementierung, kein Prototyp, keine Builds, keine Tests und keine GitHub Actions.
