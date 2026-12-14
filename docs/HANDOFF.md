@@ -572,3 +572,25 @@ Die aktuelle Produktvorgabe ist in den betroffenen Konzeptdokumenten bereinigt: 
 **Erledigt in dieser Dokumentationsrunde:** Mindestversion Android 10 (API 29) sowie Einzelbestätigung jedes neuen Geräts durch jeden bestehenden Kontakt nach Nutzerfreigabe verbindlich festgelegt und in SecureSession-Architektur sowie Handoff dokumentiert; Branch und Handoff geprüft; Ping- und Verbindungsmanager-Dokumente gelesen; aktueller Branch mit Übergabe-Head verglichen (keine neuen Commits vor Arbeitsbeginn); offizielle Android-/TLS-/NIST-Dokumentation recherchiert; SecureSession-Architektur auf `development` angelegt; dieses Handoff ergänzt.
 
 **Nicht durchgeführt:** Keine App-Implementierung, kein Prototyp, keine Builds, keine Tests und keine GitHub Actions gestartet. `main` blieb unangetastet.
+
+
+
+## Ergänzung vom 14.12.2026 – Android Keystore / TLS-1.3-Machbarkeitsrecherche
+
+Die technische Recherche wurde in [docs/ARCHITEKTUR_SECURESESSION_UND_GERAETEIDENTITAET.md](ARCHITEKTUR_SECURESESSION_UND_GERAETEIDENTITAET.md), Abschnitt 16, festgehalten.
+
+**Ergebnis der Quellcode- und Dokumentationsprüfung:**
+- Android erzeugt für asymmetrische Keystore-Schlüssel einen X.509-Zertifikatseintrag. Eine gültige Selbstsignatur setzt passende Signierberechtigungen, geeignete Digest-Freigabe, gültigen Schlüsselzeitraum und keine erforderliche interaktive Nutzer-Authentisierung voraus.
+- Conscrypt verwendet den öffentlichen JSSE-Vertrag `X509KeyManager`: Es bezieht Zertifikatskette und `PrivateKey`-Objekt und bindet den Schlüssel über `OpenSSLKey.fromPrivateKeyForTLSStackOnly` ein.
+- Für nicht exportierbare EC-Schlüssel sieht Conscrypt einen JCA-Wrapper vor, der Signaturoperationen an den Provider delegiert, der den übergebenen Schlüssel verwenden kann. Damit ist der Keystore-Schlüsselverweis als TLS-Schlüsselquelle technisch plausibel; der private Schlüssel muss nicht exportiert werden.
+- Die Recherche beweist noch keine fehlerfreie Interoperabilität auf jedem Android-10/API-29-Gerät oder jeder OEM-Implementierung.
+
+**Festgelegte Prüfstrategie:**
+1. Zuerst Standard-`KeyManagerFactory` mit Android-Keystore-Eintrag prüfen.
+2. Falls der Standardpfad nicht genügt, kontrollierten eigenen `X509ExtendedKeyManager` prüfen, der ausschließlich den nicht exportierbaren Keystore-Schlüsselverweis und die dazugehörige öffentliche Zertifikatskette liefert.
+3. Beide TLS-Rollen, mTLS, TLS 1.3, Fingerprint-Pinning und geschlossene Negativtests prüfen.
+4. Zertifikatsprofil und TrustManager-Regeln (Gültigkeit, Signatur, Key Usage, SPKI-Fingerprint, Geräte-ID und Schlüsselversion) vor Implementierungsfreigabe abschließen.
+
+**Nächster Schritt:** Einen isolierten Machbarkeitstest für API 29 und neuere Android-Versionen planen. Erst nach dokumentiertem Erfolg und Review darf eine Implementierung freigegeben werden.
+
+**Nicht durchgeführt:** Kein Geräte-/Emulatortest, kein Prototyp, keine App-Implementierung, keine Builds und keine GitHub Actions. `main` blieb unangetastet. Alle Arbeiten erfolgten ausschließlich auf `development`.
