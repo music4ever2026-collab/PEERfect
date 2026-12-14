@@ -140,3 +140,8 @@ Beides zusammen ist mit den bisher festgelegten Mitteln nicht allgemein erreichb
 - libp2p Peer Discovery: https://github.com/libp2p/js-libp2p/blob/main/doc/PEER_DISCOVERY.md
 
 **Wichtig:** Dies ist eine dokumentierte Vorprüfung auf Basis technischer Dokumentation, kein Geräte-/Netzwerktest. Es wurden keine App-Dateien, Builds oder GitHub Actions gestartet.
+
+
+## Verbindliche Statuskorrektur vom 14.12.2026
+
+Die frühere Statusliste wird ersetzt: **PEERfect kennt keinen Status „Offline“.** Angezeigt werden ausschließlich **Online**, **Beschäftigt** und **Unbekannt**. Online/Beschäftigt erfordern eine frische, authentisierte direkte Ping-Antwort. Jede fehlende, verspätete oder nicht verifizierbare Antwort ergibt Unbekannt. „Als Offline anzeigen“ ist nur noch der Name einer Privatsphäre-Einstellung; Kontakte sehen dabei ausschließlich Unbekannt. Es werden weder tatsächlicher Status noch Zuletzt-online- oder indirekte Aktivitätshinweise offengelegt. Ein Timeout oder fehlender Netzwerkpfad darf unter keinen Umständen als Offline interpretiert werden.
