@@ -594,3 +594,32 @@ Die technische Recherche wurde in [docs/ARCHITEKTUR_SECURESESSION_UND_GERAETEIDE
 **Nächster Schritt:** Einen isolierten Machbarkeitstest für API 29 und neuere Android-Versionen planen. Erst nach dokumentiertem Erfolg und Review darf eine Implementierung freigegeben werden.
 
 **Nicht durchgeführt:** Kein Geräte-/Emulatortest, kein Prototyp, keine App-Implementierung, keine Builds und keine GitHub Actions. `main` blieb unangetastet. Alle Arbeiten erfolgten ausschließlich auf `development`.
+
+
+
+## Ergänzung vom 14.12.2026 – Zertifikatsprofil und TrustManager konkretisiert
+
+Die detaillierte Spezifikation steht in [docs/ARCHITEKTUR_SECURESESSION_UND_GERAETEIDENTITAET.md](ARCHITEKTUR_SECURESESSION_UND_GERAETEIDENTITAET.md), Abschnitt 17.
+
+**Vorgeschlagenes Geräte-Zertifikatsprofil:**
+- X.509 v3, selbstsigniertes End-Entity-Zertifikat, kein CA-Zertifikat.
+- EC P-256 / secp256r1, ECDSA mit SHA-256.
+- Zufällige positive 128-Bit-Seriennummer; nicht der Android-Standardwert 1.
+- Neutraler Subject/Issuer ohne persönliche Daten; keine IP-/DNS-Identität.
+- Kritische Basic Constraints mit CA=FALSE.
+- Kritische Key Usage ausschließlich digitalSignature.
+- EKU mit genau clientAuth und serverAuth, da das Gerätezertifikat in beiden mTLS-Rollen verwendet wird.
+- SKI/AKI auf denselben Geräteschlüssel bezogen.
+- Vorgeschlagene Zertifikatsgültigkeit höchstens zwei Jahre; dies legt die Schlüsselrotationsfrist noch nicht fest.
+
+**TrustManager-Vorschlag:**
+- Für jede Verbindung an den lokal erwarteten und bereits freigegebenen Kontakt-/Geräte-SPKI-Pin gebunden.
+- Beide Rollen prüfen Zertifikatskette, Gültigkeit, Selbstsignatur, Kurve/Signaturalgorithmus, Basic Constraints, Key Usage, EKU und unbekannte kritische Erweiterungen.
+- Exakter SPKI-Fingerprint-Abgleich gegen den lokalen Pin; Geräte-ID, Schlüsselversion und Kontaktfreigabe zusätzlich im PEERfect-Handshake.
+- Server verlangt Clientauthentisierung zwingend. Keine CA-weite Freigabe, kein Trust-all, keine Hostname-/IP-Adresse als Identitätsbeweis und keine Fallbacks.
+
+**Wichtige zusätzliche Prüfung:** Android erlaubt laut Dokumentation den Austausch des Zertifikats eines bestehenden Keystore-Schlüsselpaars. Der API-29- und OEM-Test muss nachweisen, dass dies mit dem nicht exportierbaren PrivateKey-Verweis funktioniert und der Schlüssel unverändert im Keystore bleibt. Falls nicht, wird ein sicherer Alternativweg geprüft; Exportieren ist ausgeschlossen.
+
+**Status:** Profil und TrustManager als konkreter Vorschlag dokumentiert; Zertifikatsgültigkeit von zwei Jahren ist noch nicht als Produktentscheidung bestätigt. Noch keine Implementierung, kein Prototyp, kein Geräte-/Emulatortest, keine Builds und keine GitHub Actions. `main` blieb unangetastet.
+
+**Nächster Schritt:** Zertifikatsketten-Ersetzung und TLS-mTLS-KeyManager/TrustManager auf API 29 praktisch nachweisen; danach Schlüsselrotation und Recovery entscheiden.
