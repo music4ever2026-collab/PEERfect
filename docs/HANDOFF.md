@@ -679,3 +679,23 @@ Die Recherche und der Architekturvorschlag stehen in [docs/ARCHITEKTUR_SECURESES
 **Arbeitsstand:** development wurde vor der Änderung mit dem zuletzt bekannten Head 912bfdfada6c6b9974d86509647acfa23faccef3 verglichen: identisch, keine fremden neuen Commits. Beide Dokumente wurden frisch aus development abgerufen und ihre Blob-SHAs vor der Änderung geprüft. Nur Architekturentwurf und Handoff werden ergänzt.
 
 **Nicht durchgeführt:** Keine App-Implementierung, kein Prototyp, keine Builds, keine Tests und keine GitHub Actions. main blieb unangetastet.
+
+
+## Ergänzung vom 14.12.2026 – Recovery-Datei und lokale Smartphone-Ablage entschieden
+
+**Neue verbindliche Produktentscheidung:**
+- Die verschlüsselte Profil-Recovery-Datei darf direkt im lokalen Handyspeicher gespeichert werden.
+- Vorgeschlagener Standardname: `PEERfect_Recovery.pfr`. Die Endung `.pfr` ist PEERfect-spezifisch; sie ist kein eigenes Kryptografieformat.
+- Vorgesehen ist ein standardbasierter verschlüsselter PKCS#8-Private-Key-Container. KDF, Verschlüsselungsparameter und konkrete Interoperabilität bleiben vor Implementierung sicherheitszuprüfen.
+- Separates starkes Kennwort; niemals zusammen mit der Datei speichern.
+- PEERfect soll einen bewussten Speicherdialog mit lokalem Speicher als Vorschlag anbieten. Nutzer können die Datei danach selbst auf USB oder ein anderes getrenntes Offline-Medium kopieren.
+- PEERfect selbst lädt die Recovery-Datei nicht zu Cloud-Diensten hoch und nimmt sie nicht in das automatische Android-App-Backup auf. Backup-/Transfer-Ausschlüsse sind auf unterstützten Android-Versionen/OEMs noch zu verifizieren.
+- Ein Export gilt erst nach erneutem Einlesen, Entschlüsseln und kryptografischem Abgleich mit dem erwarteten öffentlichen Recovery-Vertrauensanker als erfolgreich.
+- Nach Export muss PEERfect ausdrücklich zu einer zweiten Kopie auf einem getrennten Medium auffordern. Eine Datei nur auf dem verlorenen Smartphone ist keine ausreichende Sicherung.
+- Die Recovery-Datei stellt keine lokalen Chats oder Dateien wieder her. Kontaktfreigabe bleibt weiterhin einzeln und ausdrücklich erforderlich.
+
+**Offen:** genaue PKCS#8-/KDF-/Verschlüsselungsparameter, Kennwortregeln, Export-/Import-UX, Backup-/Transfer-Ausschlüsse, Recovery-Key-Rotation/Widerruf und Plattformtests.
+
+**Arbeitsregeln eingehalten:** Vor der Änderung wurde `development` mit dem zuletzt bekannten Stand `cd53f295d88799d4993a0b0179922d6e0450d9f0` verglichen (identisch, keine fremden Commits). Die beiden Dateien wurden frisch abgerufen; ihre aktuellen Blob-SHAs werden für die Updates verwendet. Nur SecureSession-Architektur und Handoff werden ergänzt.
+
+**Nicht durchgeführt:** Keine App-Implementierung, kein Prototyp, keine Builds, keine Tests und keine GitHub Actions. `main` blieb unangetastet.
