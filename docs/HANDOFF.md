@@ -25,27 +25,18 @@ Die App-Oberfläche und alle von uns erstellten Texte sind ausschließlich **Deu
 
 ## 3. Messenger
 
-Geplant:
-- Einzelchats und Gruppenchats.
-- Kontakte aus Familie und Freundeskreis; kein starrer Familienkreis.
-- Nutzer können andere Nutzer gezielt über die Namenssuche finden und Freundschaftsanfragen senden. Es gibt kein frei durchsuchbares/browsbares Gesamtverzeichnis.
-- Namen sind innerhalb von PEERfect eindeutig; ein bereits vergebener Name kann bei der Registrierung nicht erneut verwendet werden.
-- Empfangende Nutzer können Anfragen annehmen oder ablehnen. Bei Annahme wird der Kontakt in der eigenen Kontaktliste als „Freund“ oder „Familie“ kategorisiert.
-- Jeder Nutzer darf Gruppen erstellen. Der Ersteller legt die Gruppenrechte fest und entscheidet, welche Mitglieder welche Aktionen ausführen dürfen.
-- Gruppen können ebenfalls gesucht und gefunden werden, wenn sie auf „Öffentlich“ stehen. Gruppen mit Einstellung „Privat“ erscheinen nicht in der Suche.
-- Wer einer Gruppe hinzugefügt/eingeladen wird oder einer öffentlichen Gruppe beitritt, wird unmittelbar Mitglied; es ist keine zusätzliche Annahme erforderlich. Mitglieder können die Gruppe jederzeit selbstständig verlassen.
-- Ende-zu-Ende-verschlüsselte Nachrichten.
-- Interne technische Nutzer-/Gerätekennungen und kryptografische Gerätebindung, ohne dass Nutzer Schlüssel oder Identitätsdaten eingeben müssen.
+Geplant sind Einzelchats, Gruppenchats, Kontakte, Einladungen und Ende-zu-Ende-verschlüsselte Kommunikation.
 
-**Bestätigter einfacher Einstieg:** Nach Installation ist nur ein eindeutiger Anzeigename Pflicht. Er darf Klarname oder Nickname sein. Ist der Name bereits vergeben, muss ein anderer gewählt werden. Profilfoto und alle weiteren Angaben sind freiwillig. Keine Pflicht-Telefonnummer, E-Mail-Adresse oder Klarnamenprüfung. Nutzer sollen gegenüber anderen pseudonym auftreten können.
+- Registrierung ausschließlich mit einem innerhalb PEERfect eindeutigen Anzeigenamen; Profilfoto und weitere Angaben freiwillig.
+- Keine Pflicht-Telefonnummer, E-Mail-Adresse oder Klarnamenprüfung.
+- Keine globale Namenssuche und kein zentrales oder frei browsbares Nutzerverzeichnis.
+- Drei gleichberechtigte Kontaktwege: persönlicher QR-Code, persönlicher Einladungslink und lokale Geräteerkennung (NSD/mDNS, Wi-Fi Direct, optional Bluetooth RFCOMM).
+- Jeder Kontaktweg verwendet dieselbe kryptografische Geräteidentitätsprüfung. Ein QR-Scan, Linkbesitz, Gerätename, IP-Adresse oder Bluetooth-Pairing allein begründet kein Vertrauen.
+- Kontaktanfragen müssen vom Empfänger ausdrücklich angenommen oder abgelehnt werden. Nach Annahme wird der Kontakt lokal als „Freund“ oder „Familie“ kategorisiert.
+- Gruppen können als öffentlich oder privat gekennzeichnet sein. Ohne zentrale Verzeichnisinfrastruktur gibt es keine globale Gruppensuche; Gruppenbeitritt erfolgt über konkrete Einladungen oder direkte lokale Wege.
+- Gruppenrollen, Rechte und automatische Inhabernachfolge sind in den Ergänzungen dieses Handoffs dokumentiert.
+- Keine automatische Freundschaft, Gruppenmitgliedschaft oder Freigabe privater Dateien durch das bloße Öffnen einer Einladung.
 
-**Namenssuche und Freundschaft:** Nutzer können gezielt nach Namen suchen und Freundschaftsanfragen senden. Es gibt kein frei browsbares Nutzerverzeichnis. Der Empfänger nimmt an oder lehnt ab. Bei Annahme ordnet der Empfänger den neuen Kontakt in seiner eigenen Liste der Kategorie „Freund“ oder „Familie“ zu. Diese Kategorie ist eine persönliche Organisationsentscheidung und keine global festgelegte Eigenschaft des Kontakts.
-
-**Gruppensuche und Sichtbarkeit:** Gruppen erhalten eine Sichtbarkeitseinstellung „Öffentlich“ oder „Privat“. Öffentliche Gruppen können über die Suche gefunden werden; private Gruppen werden nicht in Suchergebnissen angezeigt. Der Beitritt zu einer öffentlichen Gruppe erfolgt direkt; eine zusätzliche Annahme ist nicht vorgesehen. Welche Gruppeninformationen die Suche als Vorschau preisgibt, bleibt noch festzulegen.
-
-**Einladungen:** Auch normale Mitglieder dürfen andere Personen einladen. Beispiel: Die Ehefrau kann eine Freundin einladen. Eine Einladung gewährt nur den vorgesehenen Kontakt-/Gruppenzugang und öffnet nicht automatisch private Chats oder Dateien. Die genaue Kontakt-/Gruppen-UX wird noch spezifiziert.
-
-Die technische Identität bleibt intern und unsichtbar im Hintergrund; sie dient nur Gerätesicherheit und Berechtigungsprüfung. Vollständige Anonymität gegenüber Signalisierungsdienst/Netzinfrastruktur wird nicht versprochen; notwendige Metadaten sind zu minimieren und transparent zu dokumentieren.
 
 ## 4. Dateifreigaben
 
@@ -64,46 +55,34 @@ Die technische Identität bleibt intern und unsichtbar im Hintergrund; sie dient
 
 ## 5. Dateiübertragung – verbindliche Architekturentscheidung
 
-**Ausschließlich direkte Peer-to-Peer-Übertragung. Kein Datei-Cloudspeicher und kein Datei-Relay.**
+**Ausschließlich direkte, verschlüsselte App-to-App-Übertragung.**
 
 - Dateien bleiben auf dem Gerät ihres Eigentümers.
-- Direkte verschlüsselte Geräteverbindungen.
-- Übertragung in Blöcken mit gespeichertem Fortschritt und Wiederaufnahme.
-- Ist der Eigentümer offline oder nicht erreichbar, pausiert der Transfer und wartet auf erneute Erreichbarkeit.
-- Ein Vermittlungs-/Signalisierungsdienst darf nur notwendige Verbindungsinformationen vermitteln, keine Dateiinhalte speichern oder weiterleiten.
-- Wenn keine direkte Verbindung möglich ist, wird gewartet; kein automatischer Relay-Fallback.
-- Android-Hintergrundbetrieb muss über einen geeigneten Foreground Service mit sichtbarer Benachrichtigung, Wiederaufnahme und Rücksicht auf Akkuoptimierungen geplant werden.
-- Ein App-Schalter soll den Hintergrund-Datenaustausch aktivieren/deaktivieren.
+- Übertragung in nummerierten Blöcken mit Integritätsprüfung, lokal gespeichertem Fortschritt und sicherer Wiederaufnahme.
+- Jeder Transfer läuft ausschließlich über eine vollständig authentisierte SecureSession.
+- Erlaubte direkte Wege sind lokale Android-Verfahren (NSD/mDNS im selben WLAN, Wi-Fi Direct, optional Bluetooth RFCOMM) oder ein bereits bekannter und direkt erreichbarer Endpunkt.
+- Ausgeschlossen sind zentraler PEERfect-Server, Verzeichnis, Signalisierungsdienst, STUN, TURN, Relay, Rendezvous, DHT, Bootstrap, Cloud-Fallback und zentrale Nachrichten-/Dateiwarteschlangen.
+- QR-Code, Einladungslink oder lokales Discovery können notwendige Verbindungs-/Einladungsdaten direkt zwischen den Nutzern austauschen. Ein selbst gewählter externer Kanal darf nur ein statisches Einladungspaket teilen, niemals PEERfect-Nachrichten oder Dateien transportieren.
+- Wenn keine direkte Verbindung möglich ist, wird gewartet; es gibt keinen Umweg über PEERfect oder fremde Dienste.
 - Offline-Geräte können ihre lokalen Dateien nicht bereitstellen. Es gibt keinen zentralen Ersatzspeicher.
-
-### Technische Richtung – Empfehlung, noch nicht endgültig festgelegt
-
-Als aussichtsreichste technische Basis wird **WebRTC mit RTCDataChannel** geprüft. WebRTC-DataChannels unterstützen beliebige binäre Daten; ICE hilft, direkte Verbindungswege zwischen Geräten zu finden. Die Signalisierung (z. B. HTTPS/WebSocket) tauscht nur Verbindungsangebote, Antworten und ICE-Kandidaten aus und überträgt keine Dateiinhalte.
-
-Für die verbindliche PEERfect-Vorgabe wäre die Konfiguration strikt:
-- STUN zur Ermittlung möglicher direkter Verbindungswege ist erlaubt.
-- **Kein TURN-Server**, keine Relay-Kandidaten und kein Relay-Fallback.
-- Wenn ICE keinen direkten Pfad aufbauen kann, wird der Transfer pausiert und später erneut versucht.
-- Die Identität des Gegenübers muss zusätzlich kryptografisch an den Verbindungsaufbau gebunden werden. Die Signalisierung darf nicht allein als Vertrauensinstanz gelten.
-- Dateiübertragung in eigenen, bestätigten Chunks mit Manifest, Integritätsprüfung und dauerhaft gespeichertem Resume-Status.
-
-WebRTC verschlüsselt den DataChannel-Transport mit DTLS. Das ersetzt jedoch nicht die notwendige Prüfung, ob tatsächlich das erwartete Familiengerät verbunden ist. Identitätsbindung und Berechtigungsprüfung werden deshalb als eigene Architekturschicht geplant.
+- Android-Hintergrundbetrieb muss über geeignete, sichtbare und systemkonforme Mechanismen geplant werden. Eine dauerhafte, unsichtbare 24/7-Erreichbarkeit darf nicht versprochen werden.
 
 ### Android-Hintergrundbetrieb – technische Einschränkung
 
-Android garantiert nicht, dass eine App dauerhaft im Hintergrund erreichbar bleibt. Aktive, vom Nutzer gestartete Übertragungen sollen über die dafür passende Android-Datenübertragungs-API bzw. einen zulässigen Foreground Service mit sichtbarer Benachrichtigung laufen. Die konkrete Service-Art und Wiederaufnahme-Strategie werden anhand der tatsächlichen Android-Zielversion festgelegt. Android 15+ begrenzt bestimmte Foreground-Service-Laufzeiten; Android 16 führt zusätzliche Quoten für Hintergrundjobs ein. Ein dauerhafter, unsichtbarer 24/7-P2P-Server darf daher nicht versprochen werden.
+Android garantiert nicht, dass eine App dauerhaft im Hintergrund erreichbar bleibt. Aktive, vom Nutzer gestartete Übertragungen sollen über die passende Android-Datentransfer-API bzw. einen zulässigen Foreground Service mit sichtbarer Benachrichtigung laufen. Die konkrete Service-Art und Wiederaufnahme-Strategie werden anhand der Ziel-Android-Version festgelegt. Android-Hintergrundbeschränkungen, Doze und Akkuoptimierungen bleiben zu berücksichtigen.
 
 Referenzen:
-- WebRTC Peer Connections / Signalisierung / ICE / DataChannels: https://webrtc.org/getting-started/peer-connections
 - Android Foreground-Service-Typen: https://developer.android.com/develop/background-work/services/fgs/service-types
-- Android Änderungen an Foreground Services (Android 15/16): https://developer.android.com/develop/background-work/services/fgs/changes
+- Android Änderungen an Foreground Services: https://developer.android.com/develop/background-work/services/fgs/changes
 - Android Optionen für Datentransfers im Hintergrund: https://developer.android.com/develop/background-work/background-tasks/data-transfer-options
+
+
 
 ## 6. Sicherheit, TSL1-Lizenzprüfung und Schlüssel
 
 - Etablierte, geprüfte Kryptografie verwenden; keine eigene Kryptografie erfinden.
 - Ende-zu-Ende-Verschlüsselung für Chats und Dateien.
-- Geräte-/Identitätsbindung, sichere Schlüsselverwaltung und serverseitige Autorisierung.
+- Geräte-/Identitätsbindung, sichere Schlüsselverwaltung und Autorisierung direkt am berechtigten Eigentümergerät innerhalb der authentisierten SecureSession.
 - Widerruf stoppt künftige Zugriffe; bereits heruntergeladene Kopien lassen sich nicht zuverlässig fernlöschen.
 - Keine absolute Sicherheit versprechen.
 
@@ -164,20 +143,24 @@ Diese Muster sind Referenzen, keine bereits für PEERfect eingerichtete Updatefu
 
 ## 9. Nächste Schritte
 
-1. Das einfache Gruppenrechte-UI finalisieren und den festgelegten Inhaberübergabeablauf technisch sowie in der Oberfläche abbilden; anschließend mit Chat- und Dateifreigaben abgleichen.
-2. WebRTC/RTCDataChannel als bevorzugte Option gegen Android-Bibliotheksreife, reine Direktverbindung (STUN, TURN aus) und Gerätekompatibilität prüfen; noch keine endgültige Festlegung.
-3. Android-Hintergrundbetrieb anhand der aktuellen Foreground-Service- und User-Initiated-Data-Transfer-Regeln konkret planen.
-3. Rechte-/Freigabemodell für Ordner und Dateien präzisieren (Vererbung, individuelle Ausnahmen, Widerruf und Löschverhalten).
-4. App-Grundgerüst und Projektstruktur planen und anschließend auf `development` anlegen, ohne automatisch Builds oder Actions auszulösen.
-6. TSL1-Verifier mit dem oben bestätigten öffentlichen Schlüssel integrieren und gegen gültige, ungültige sowie manipulierte Tokens testen.
-7. Update-/Release-Pipeline mit signierten APKs, Signaturprüfung und nachvollziehbaren Releases einrichten, ohne unbeabsichtigt Actions auszulösen.
-8. Messenger und P2P-Dateitransfers schrittweise umsetzen und dokumentieren.
+1. Offene Sicherheitsentscheidungen der SecureSession gemeinsam festlegen.
+2. Android Keystore + gegenseitiges TLS 1.3 + exaktes Geräte-Key-Pinning dokumentenbasiert und anschließend in einem isolierten Machbarkeitstest prüfen.
+3. Kontakt-/Einladungsprotokoll und direkten Austausch aktueller Verbindungsparameter ohne Vermittlungsinfrastruktur spezifizieren.
+4. Mehrgerätebetrieb, Schlüsselwechsel, Widerruf und Wiederherstellung abstimmen.
+5. Gruppenrechte, automatische Inhabernachfolge und Ivy-Architektur mit der direkten Kommunikationsgrenze abgleichen.
+6. Android-Hintergrundbetrieb und direkte Transportwege auf realen Geräten planen und später testen.
+7. Erst nach Architekturfreigabe App-Grundgerüst und Implementierung auf `development` planen.
+8. TSL1-Verifier mit dem bestätigten öffentlichen Schlüssel integrieren und gegen gültige, ungültige sowie manipulierte Tokens testen.
+9. Update-/Release-Pipeline planen; Builds und Actions nur nach ausdrücklicher Freigabe.
+
 
 ## 10. Arbeitsstand dieses Handoffs
 
-**Erledigt:** Repository geprüft; `development` angelegt; PEERfect-Konzept und feste P2P-Entscheidung dokumentiert; einfacher Einstieg mit eindeutigem Pflichtnamen, freiwilligem Foto/Profil und pseudonymer Nutzung bestätigt; gezielte Namenssuche mit Freundschaftsanfragen und Annahme/Ablehnung bestätigt; Kontaktkategorie „Freund“/„Familie“ bei Annahme bestätigt; öffentliche/private Gruppensichtbarkeit und Gruppensuche bestätigt; jeder darf Gruppen erstellen, der Ersteller legt Rechte fest, Gruppenbeitritt nach Hinzufügen/Einladung bzw. öffentlicher Suche erfolgt direkt und Mitglieder können jederzeit selbst austreten; vier APK-Signierungs-Secrets in den Referenzprojekten verifiziert und vom Nutzer in PEERfect eingetragen; TSL1-Public-Key direkt aus Licence Studio erhalten, vom Nutzer bestätigt und Fingerprint unabhängig gegengeprüft; APK- und TSL1-Schlüssel klar voneinander abgegrenzt.
+**Erledigt:** PEERfect-Konzept und direkte App-to-App-Vorgabe dokumentiert; zentrale Infrastruktur ausdrücklich ausgeschlossen; drei gleichberechtigte Kontaktwege (QR, persönlicher Link, lokale Geräteerkennung) festgelegt; ausdrückliche Kontaktannahme und kryptografische Geräteprüfung als gemeinsame Regel dokumentiert; Gruppenrollen, Inhabernachfolge, Ivy-Grundmodell und Dateirechte dokumentiert; TSL1-Public-Key bestätigt und Fingerprint unabhängig gegengeprüft; Android-APK-Signierung und TSL1-Schlüssel klar voneinander abgegrenzt; Ping- und Verbindungsmanager-Architektur dokumentiert; SecureSession-Sicherheitsentwurf angelegt.
 
-**Offen:** WebRTC-Implementierungs-/Bibliothekswahl und finale P2P-Verbindungsarchitektur; Kontakt-/Gruppenmodell und Einladungsablauf; minimale interne Geräteidentität und Wiederherstellung; konkrete UI-Ausgestaltung der Gruppenrechte und technische/UI-Umsetzung der festgelegten Inhaberübergabe; Android-Hintergrundbetrieb; App-Grundgerüst; TSL1-Verifier-Implementierung; Update-/Release-Pipeline. **Erledigt:** Paketname/Application ID `de.vold3mort.peerfect` festgelegt; einfacher Profilstart (Name Pflicht, Foto/weitere Angaben freiwillig), pseudonyme Nutzung und Einladungen auch durch normale Mitglieder als Produktvorgabe festgehalten. Noch keine App-Implementierung, Builds oder Actions gestartet.
+**Offen:** SecureSession-Entscheidungen und Keystore/TLS-Machbarkeit; Einladungs-/Verbindungsprotokoll ohne Vermittlung; Mehrgerätebetrieb, Recovery und Widerruf; Android-Hintergrundbetrieb und reale Direktverbindungstests; Gruppen-/Ivy-Details; App-Grundgerüst; TSL1-Verifier; Update-/Release-Pipeline.
+
+**Nicht durchgeführt:** Keine App-Implementierung, keine Builds, keine Tests und keine GitHub Actions gestartet.
 
 **Wichtig:** Dieses Dokument nach jedem größeren Arbeitsschritt aktualisieren, damit ein neuer Chat nahtlos fortsetzen kann.
 
@@ -318,19 +301,6 @@ Das neue Konzeptdokument [docs/KONTAKTE_EINLADUNGEN_GERAETE.md](KONTAKTE_EINLADU
 **Nächste Schritte:** Konzept gemeinsam finalisieren; danach Token-/Geräte-/Wiederherstellungs-Datenmodell und Sicherheitsarchitektur ausarbeiten. Erst anschließend Implementierung planen.
 
 
-## Ergänzung vom 14.12.2026 – verbindliche vollständige Unsichtbarkeit
-
-Der Nutzer hat die Profil-Sichtbarkeit **„Für niemanden sichtbar“** ausdrücklich als maßgebliche Sicherheitsregel festgelegt: **Unsichtbar ist unsichtbar.** Ein solches Konto darf von anderen Nutzern nicht gefunden werden – ausdrücklich auch nicht durch die exakte Suche nach dem eindeutigen PEERfect-Namen.
-
-- Keine Suchtreffer, keine alternative Auffindbarkeit und keine direkte Profilauflösung für andere Nutzer.
-- Keine neuen Kontaktanfragen über Namenssuche oder Umgehungswege.
-- Bereits bestätigte Freunde und Familienkontakte bleiben in den privaten Kontaktlisten bestehen; bestehende Kontakte werden nicht gelöscht.
-- Die Sperre muss serverseitig an allen Such- und Auffindbarkeits-Endpunkten greifen; ein bloßes Verbergen in der Oberfläche reicht nicht.
-- Die Regel ist bei der späteren Implementierung mit gezielten Sicherheitstests (exakte Suche, Teilnamenssuche, alternative Endpunkte und direkte Profilauflösung) abzusichern.
-
-Die vollständige Unsichtbarkeit ist eine verbindliche Datenschutz- und Sicherheitsanforderung und hat Vorrang vor der allgemeinen Funktion der gezielten Namenssuche.
-
-**Erledigt – Produktentscheidung:** Profil-Sichtbarkeit „Für niemanden sichtbar“ schaltet auch die Auffindbarkeit vollständig ab. Bestehende bestätigte Kontakte bleiben erhalten. **Offen:** Profil-Sichtbarkeitsoptionen in der UI, serverseitige Durchsetzung und automatisierte Sicherheitstests. Keine App-Implementierung, Builds oder GitHub Actions gestartet.
 
 
 ## Verbindliche Architekturänderung vom 14.12.2026 – vollständig dezentrale App-zu-App-Kommunikation
@@ -402,19 +372,19 @@ Der Nutzer hat festgelegt, dass PEERfect alle drei folgenden Möglichkeiten zum 
 **Status:** Produktentscheidung für alle drei gleichberechtigten Kontaktwege samt Grundverhalten bestätigt. Konkrete Android-Verfahren, Handshake-/Verbindungsprotokoll, Offline-Verhalten und Sicherheitsprüfung bleiben technische Prüfaufgaben. Keine App-Implementierung, Builds oder GitHub Actions gestartet.
 
 
-## Verbindliche Konzeptkorrektur vom 14.12.2026 – Kontaktauffindbarkeit und Status
+## Verbindliche Konzeptkorrektur vom 14.12.2026 – Kontaktauffindbarkeit und Präsenzstatus
 
-Die frühere Einstellung „Für niemanden sichtbar“ als globale Auffindbarkeitssperre ist durch die inzwischen festgelegte Kontaktlogik überholt: Es gibt keine öffentliche Nutzersuche und kein globales Nutzerverzeichnis. Kontakte werden ausschließlich über die bestätigten Wege QR-Code, persönlichen Einladungslink oder lokale Geräteerkennung hinzugefügt. Die eigene Kontaktliste enthält nur bereits bestätigte Kontakte. „Sichtbarkeit“ ist daher künftig als **Verbindungs-/Anwesenheitsstatus**, nicht als globale Auffindbarkeit zu verstehen.
+Es gibt keine öffentliche Nutzersuche und kein globales Nutzerverzeichnis. Kontakte werden ausschließlich über die bestätigten Wege QR-Code, persönlichen Einladungslink oder lokale Geräteerkennung hinzugefügt. Die eigene Kontaktliste enthält nur bereits bestätigte Kontakte.
 
-Verbindliche Statusauswahl:
+Die einzigen Präsenzwerte sind:
 - **Online**
 - **Beschäftigt**
-- **Offline**
-- **Als Offline anzeigen**
+- **Unbekannt**
 
-Bei **„Als Offline anzeigen“** sehen bestätigte Kontakte weder den aktuellen Online-Status noch „Zuletzt online“ oder sonstige Hinweise auf die letzte Aktivität. Bestehende Kontakte bleiben bestehen; Nachrichten und Anrufe bleiben grundsätzlich möglich, sofern eine direkte Verbindung zustande kommt.
+Online und Beschäftigt dürfen nur nach einer frischen, authentisierten direkten Ping-Antwort angezeigt werden. Keine Antwort, Timeout, veralteter Endpunkt, Netzwerkwechsel, Hintergrundbeschränkung oder ausgeschaltetes/nicht erreichbares Gerät bedeutet ausschließlich Unbekannt. „Als Offline anzeigen“ ist eine Privatsphäre-Einstellung und zeigt anderen ebenfalls ausschließlich Unbekannt. Es gibt keinen Offline-Status und keine Zuletzt-online-Information bei verborgenem Status.
 
-Zusätzlich kann jeder Nutzer freiwillig einen persönlichen Statustext setzen, ändern oder löschen, z. B. „Bin unterwegs“, „Zeit mit der Familie“ oder „Melde mich später“. Keine Pflicht zur Eingabe.
+Ein persönlicher Statustext ist optional. Er darf keine verborgenen Präsenz- oder Aktivitätsinformationen offenlegen.
+
 
 ## Ergänzung vom 14.12.2026 – Persönliche automatische Antworten mit Ivy
 
@@ -473,7 +443,7 @@ Die Recherche ist in [docs/TECHNISCHE_MACHBARKEIT_DIREKTVERBINDUNGEN.md](TECHNIS
 
 **Android-Grenze:** WorkManager PeriodicWorkRequest hat mindestens 15 Minuten Intervall und ist nicht sekundengenau. 10-/30-Sekunden-Abfragen können daher nicht als garantierte Hintergrundfunktion zugesagt werden. Aktive Prüfungen im Vordergrund oder über einen zulässigen sichtbaren Foreground Service sind separat zu prüfen und haben Akku-/Systemgrenzen.
 
-**Statusmodell:** Online nur bei frischem authentisiertem Nachweis; Offline nur bei eindeutiger Grundlage; fehlgeschlagene Direktversuche/Timeouts ergeben „Unbekannt“, nicht automatisch Offline. Pending bleibt eine verschlüsselte lokale Ausgangswarteschlange und wird nur bei erfolgreicher direkter Verbindung übertragen.
+**Statusmodell:** Online oder Beschäftigt nur bei frischem authentisiertem Nachweis; fehlgeschlagene Direktversuche und Timeouts ergeben ausschließlich „Unbekannt“. Einen Offline-Status gibt es nicht. Pending bleibt eine verschlüsselte lokale Ausgangswarteschlange und wird nur bei erfolgreicher direkter Verbindung übertragen.
 
 **Wichtiger Zielkonflikt:** Vollständige Infrastrukturunabhängigkeit und automatische regelmäßige Onlineanzeige/zuverlässige Zustellung über beliebige Internetnetze sind mit den bisher bestätigten Mitteln nicht gleichzeitig allgemein erreichbar. Die Recherche ändert die Nutzerentscheidung nicht; keine Infrastruktur wird ohne ausdrückliche Freigabe ergänzt.
 
@@ -486,7 +456,7 @@ Der geplante Praxistest mit zwei Android-Geräten ist in [docs/PRAXISTESTPLAN_DI
 
 **Neue Produktfestlegung zum Ping:**
 - Eine PEERfect-Ping-Anfrage ist eine authentisierte App-zu-App-Anfrage an einen bestätigten Kontakt.
-- Wenn das Zielgerät die Anfrage empfängt und antworten kann, meldet es seinen aktuell freigegebenen Status zurück: Online, Beschäftigt, Offline oder – bei aktivem „Als Offline anzeigen“ – ausschließlich den geschützten/verborgenen Status ohne Offenlegung des tatsächlichen Präsenzstatus.
+- Wenn das Zielgerät die Anfrage empfängt und antworten kann, meldet es seinen aktuell freigegebenen Status zurück: Online, Beschäftigt oder Unbekannt. Bei aktivem „Als Offline anzeigen“ antwortet es ausschließlich mit Unbekannt.
 - „Beschäftigt“ verhindert die Ping-Antwort nicht; es ist eine Statusinformation, keine Verbindungssperre.
 - Eine ausbleibende Antwort ergibt „Unbekannt“, niemals automatisch „Offline“.
 - Antworten sollen an Anfragekennung/Nonce und Geräteidentität gebunden sowie kryptografisch authentisiert und zeitlich frisch sein. Alte Antworten dürfen nicht als aktueller Status gelten.
@@ -574,7 +544,7 @@ Der Entwurf ist in [docs/ARCHITEKTUR_ZENTRALER_VERBINDUNGSMANAGER.md](ARCHITEKTU
 
 ### Verbindliche Klarstellung zu älteren Dokumentstellen
 
-Die aktuelle Produktvorgabe des Nutzers hat Vorrang vor älteren, widersprechenden Architekturtexten: **PEERfect verwendet keinerlei zentrale Infrastruktur.** Ausgeschlossen sind ausdrücklich zentraler Server, Kontakt-/Namensverzeichnis, Signalisierung, STUN, TURN, Relay, Cloud-Fallback, Rendezvous, DHT und Bootstrap-Dienste. Ältere Handoff-Passagen, die STUN oder Signalisierung als zulässig beschreiben, sind überholt und dürfen nicht als Implementierungsanforderung verwendet werden. Die betroffenen älteren Dokumentstellen müssen bei einer späteren Dokumentenbereinigung entsprechend korrigiert werden; keine Infrastruktur darf daraus implementiert werden.
+Die aktuelle Produktvorgabe ist in den betroffenen Konzeptdokumenten bereinigt: **PEERfect verwendet keinerlei zentrale oder fremde Vermittlungsinfrastruktur.** Ausgeschlossen sind zentraler Server, Kontakt-/Namensverzeichnis, Signalisierung, STUN, TURN, Relay, Cloud-Fallback, Rendezvous, DHT und Bootstrap-Dienste.
 
 ### Vorläufige technische Richtung
 
