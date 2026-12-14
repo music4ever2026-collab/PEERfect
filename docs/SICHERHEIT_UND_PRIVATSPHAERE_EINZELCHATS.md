@@ -10,7 +10,7 @@
 - Keine zentrale Nachrichtenablage, kein PEERfect-Signalisierungsserver, kein Cloud-Backup und kein Relay.
 - Nachrichten, Entwürfe und ausstehende Nachrichten bleiben lokal auf dem Gerät des Absenders, bis eine direkte Übertragung gelingt.
 - Bei Nichterreichbarkeit bleibt eine Nachricht lokal ausstehend. Die App darf keine Zustellung vortäuschen.
-- NAT, CGNAT, Firewalls, wechselnde IP-Adressen und Android-Hintergrundgrenzen können direkte Verbindungen verhindern. Der Status „Unbekannt“ ist deshalb von „Offline“ zu unterscheiden.
+- NAT, CGNAT, Firewalls, wechselnde IP-Adressen und Android-Hintergrundgrenzen können direkte Verbindungen verhindern. Da Nichterreichbarkeit keinen Offline-Zustand beweist, verwendet PEERfect ausschließlich „Unbekannt“ statt eines Offline-Status.
 - Bereits zugestellte oder vom Empfänger gespeicherte Inhalte können nicht zuverlässig durch den Absender fern-gelöscht werden.
 
 ## 2. Verschlüsselung und Identitätsprüfung
@@ -44,9 +44,10 @@ Der Nutzer möchte eine regelmäßige Erreichbarkeitsprüfung **aller bestätigt
 - Die Onlineabfrage ist unabhängig von der Pending-Nachrichtenwarteschlange.
 - Pending-Nachrichten werden zusätzlich bei passenden Verbindungsgelegenheiten erneut übertragen.
 - Eine bestätigte direkte Verbindung kann Erreichbarkeit belegen. Ein fehlgeschlagener Versuch beweist nicht, dass der Kontakt offline ist.
-- Statuswerte: Online, Beschäftigt, Offline, Unbekannt sowie „Als Offline anzeigen“ als privater Sichtbarkeitsmodus.
-- „Als Offline anzeigen“ verbirgt Online- und Zuletzt-online-Informationen. Es darf keine indirekten Aktivitätshinweise geben.
-- „Unbekannt“ wird angezeigt, wenn der tatsächliche Zustand nicht zuverlässig ermittelt werden kann, etwa durch NAT/CGNAT, Firewall, VPN, wechselnde Netzadresse oder fehlende direkte Route.
+- Statuswerte: **Online**, **Beschäftigt** und **Unbekannt**. Einen Status „Offline“ gibt es nicht.
+- „Online“ und „Beschäftigt“ setzen eine frische, authentisierte Ping-Antwort voraus. Beschäftigt verhindert die Ping-Antwort nicht.
+- „Unbekannt“ wird angezeigt, wenn keine frische, verlässliche Antwort vorliegt, etwa durch NAT/CGNAT, Firewall, VPN, wechselnde Netzadresse, fehlende direkte Route, Hintergrundbeschränkung oder Timeout.
+- „Als Offline anzeigen“ bleibt als Privatsphäre-Einstellung erhalten, zeigt nach außen jedoch ausschließlich „Unbekannt“ und verbirgt den tatsächlichen Status sowie Zuletzt-online-/Aktivitätshinweise.
 - Prüfintervalle sind Nutzerpräferenz, aber keine Garantie für exakt getaktete Hintergrundausführung. Android kann Hintergrundaktivität verzögern oder begrenzen.
 - Akku-, Datenverbrauch und Netzbelastung müssen berücksichtigt werden. Bei Energiesparmodus, schlechtem Netz oder Android-Beschränkungen kann PEERfect die Prüfungen drosseln und den tatsächlichen Aktualisierungszeitpunkt transparent anzeigen.
 - Keine externe Infrastruktur darf für Statusabfrage, Push, Vermittlung oder Zwischenspeicherung eingeführt werden.
@@ -98,7 +99,7 @@ Der Nutzer möchte eine regelmäßige Erreichbarkeitsprüfung **aller bestätigt
 3. Wie kann ein Empfänger eine Zustell- oder Lesebestätigung direkt und authentisch zurücksenden?
 4. Wie wird die Pending-Warteschlange dauerhaft, verschlüsselt und absturzsicher gespeichert?
 5. Welche Android-Hintergrundmechanismen sind tatsächlich zulässig und zuverlässig genug für auswählbare Onlineabfrage?
-6. Wie werden „Offline“ und „Unbekannt“ technisch sauber unterschieden, ohne falsche Statusanzeigen?
+6. Wie werden ausschließlich „Online“, „Beschäftigt“ und „Unbekannt“ technisch sauber dargestellt, ohne aus Nichterreichbarkeit einen Offline-Status abzuleiten?
 7. Wie funktionieren Blockieren, Melden und Löschanforderungen ohne zentrale Durchsetzung?
 8. Welche Datenschutz- und Missbrauchsrisiken entstehen durch häufige Kontaktprüfungen, und wie werden Akkuverbrauch und Netzlast begrenzt?
 
