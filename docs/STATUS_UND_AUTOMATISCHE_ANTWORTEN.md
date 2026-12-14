@@ -9,16 +9,17 @@ Kontaktliste, Verbindungsstatus und persönliche Statusnachricht sind getrennte 
 
 ## 2. Verbindungsstatus
 
-Vorgesehene Statusauswahl:
+Verbindliche Statusauswahl:
 
-- **Online:** Der Nutzer wird als online angezeigt.
-- **Beschäftigt:** Der Nutzer ist grundsätzlich erreichbar, möchte aber möglichst nicht gestört werden.
-- **Offline:** Der Nutzer wird als offline angezeigt.
-- **Als Offline anzeigen:** Der Nutzer kann PEERfect verwenden, während Kontakte ihn als offline sehen.
+- **Online:** Nur bei frischer, authentisierter Ping-Antwort.
+- **Beschäftigt:** Das Gerät antwortet ausdrücklich mit diesem Status. Beschäftigt verhindert die Ping-Antwort nicht.
+- **Unbekannt:** Keine frische, verlässliche Antwort oder der Nutzer verbirgt seinen Präsenzstatus.
 
-Bei **„Als Offline anzeigen“** werden gegenüber Kontakten sowohl der aktuelle Online-Status als auch „Zuletzt online“ bzw. die letzte Aktivität verborgen. Es dürfen keine indirekten Zeit- oder Aktivitätshinweise die verborgene Information wieder offenlegen.
+Einen Status **„Offline“ gibt es in PEERfect nicht**. Nichterreichbarkeit beweist keinen Offline-Zustand.
 
-Diese Anzeige ist eine Privatsphäre-Einstellung und löscht oder verändert keine bestehenden Kontakte. Nachrichten und Anrufe bleiben grundsätzlich möglich, soweit eine direkte Geräteverbindung zustande kommt.
+Die Privatsphäre-Einstellung **„Als Offline anzeigen“** zeigt Kontakten ausschließlich **„Unbekannt“**. Der tatsächliche Status, „Zuletzt online“ und indirekte Aktivitätshinweise bleiben verborgen. Auch eine Ping-Antwort darf den tatsächlichen Präsenzstatus nicht verraten.
+
+Diese Anzeige ist eine Privatsphäre-Einstellung und löscht oder verändert keine bestehenden Kontakte. Nachrichten und Anrufe bleiben grundsätzlich möglich, soweit eine direkte Geräteverbindung zustande kommt. Eine ausbleibende Antwort wird niemals als Offline interpretiert.
 
 ## 3. Persönliche Statusnachricht
 
@@ -38,7 +39,7 @@ Regeln:
 - Die konkrete Anzeige-/Ablaufdauer kann später als einfache Option ergänzt werden.
 - Statusnachrichten sind kein Ersatz für den Verbindungsstatus.
 
-**Noch zu präzisieren:** Ob eine persönliche Statusnachricht bei „Als Offline anzeigen“ ebenfalls verborgen wird und welche Sichtbarkeits-/Ablaufoptionen angeboten werden.
+**Noch zu präzisieren:** Ob eine persönliche Statusnachricht bei „Als Offline anzeigen“ ebenfalls verborgen wird und welche Sichtbarkeits-/Ablaufoptionen angeboten werden. Sie darf den verborgenen Präsenzstatus nicht indirekt verraten.
 
 ## 4. Automatische Antworten mit Ivy
 
@@ -71,7 +72,7 @@ Regeln und gewünschtes Bedienmodell:
 - Automatische Antworten werden auf dem Gerät vorbereitet und nur über eine bestehende direkte, verschlüsselte Verbindung versendet.
 - Ist das Gerät ausgeschaltet, die App beendet oder keine direkte Verbindung möglich, kann keine sofortige automatische Antwort garantiert werden. Es darf keine serverseitige Speicherung oder Antwortsimulation geben.
 - Android-Hintergrundbeschränkungen und die tatsächliche Erreichbarkeit müssen bei der technischen Planung berücksichtigt und verständlich erklärt werden.
-- Die Wechselwirkung zwischen „Als Offline anzeigen“, persönlicher Statusnachricht und automatischen Antworten muss vor der Implementierung eindeutig festgelegt werden. Insbesondere darf eine automatische Antwort nicht unbeabsichtigt einen verborgenen Online- oder Aktivitätsstatus verraten.
+- Die Wechselwirkung zwischen „Als Offline anzeigen“ (Anzeige nach außen: „Unbekannt“), persönlicher Statusnachricht und automatischen Antworten muss vor der Implementierung eindeutig festgelegt werden. Insbesondere darf eine automatische Antwort nicht unbeabsichtigt einen verborgenen Online- oder Aktivitätsstatus verraten.
 
 ## 6. Offene Punkte vor der Implementierung
 
