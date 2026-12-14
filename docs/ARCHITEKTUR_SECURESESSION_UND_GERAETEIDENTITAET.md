@@ -725,3 +725,47 @@ Die Oberfläche darf ergänzend kenntlich machen: „Profil-Recovery erfolgreich
 - Ob und wie ein optionales verschlüsseltes Nutzerdatenarchiv unabhängig vom Recovery-Schlüssel angeboten wird.
 
 **Status:** Variante A und die individuelle Kontaktannahme sind verbindlich entschieden. Die konkrete Kryptografie-/Formatwahl und Implementierung bleiben offen. Keine Implementierung freigegeben.
+
+
+## 20. Recovery-Datei: Speicherort, Dateiformat und Nutzerablauf
+
+**Verbindliche Produktentscheidung:** Der Nutzer darf die verschlüsselte Profil-Recovery-Datei direkt im lokalen Handyspeicher ablegen und später selbst auf ein weiteres sicheres Medium kopieren.
+
+### Dateiname und Endung
+- Vorgeschlagener Standarddateiname: `PEERfect_Recovery.pfr`.
+- Die Endung `.pfr` kennzeichnet ein PEERfect-Recovery-Artefakt. Sie ist eine PEERfect-Dateiendung und behauptet nicht, dass der Inhalt ein neues kryptografisches Standardformat sei.
+- Das genaue Dateiformat bleibt standardbasiert: vorgesehen ist ein verschlüsselter PKCS#8-Private-Key-Container; konkrete KDF-, Verschlüsselungs- und Parameterwahl müssen vor Implementierung sicherheitsgeprüft und auf Android-Kompatibilität geprüft werden.
+- Keine selbst entwickelte Kryptografie und kein selbst erfundener Verschlüsselungscontainer.
+
+### Ablage auf dem Smartphone
+- PEERfect bietet beim Erstellen/Exportieren einen bewussten Speicherdialog an und schlägt den lokalen Gerätespeicher vor (z. B. Dokumente oder Downloads).
+- Der Nutzer kann die Datei dort speichern und anschließend manuell auf USB-Stick, einen anderen Datenträger oder ein anderes selbst kontrolliertes Offline-Medium kopieren.
+- Die Recovery-Datei darf nicht als Klartext im App-Verzeichnis oder in einem temporären Export liegen bleiben.
+- PEERfect lädt die Datei nicht selbst zu Cloud-Diensten hoch und nimmt sie nicht in das automatische Android-App-Backup auf. Die konkrete Backup-/Transfer-Ausschlussstrategie muss für die unterstützten Android-Versionen und OEMs geprüft werden.
+- Wenn der Nutzer im Speicherdialog bewusst einen Cloud- oder synchronisierten Speicheranbieter auswählt, muss PEERfect dies klar kenntlich machen; empfohlen bleibt eine lokale/offline Ablage.
+- Die Datei ist selbst dann verschlüsselt, wenn sie auf dem Telefon verbleibt. Das separate Kennwort darf weder im Dateinamen noch in derselben Datei oder einem automatischen Backup abgelegt werden.
+
+### Schutz und erfolgreicher Export
+- Das Recovery-Kennwort wird separat vom Nutzer festgelegt und muss ausreichend stark sein. PEERfect darf es nicht zusammen mit der Recovery-Datei speichern.
+- Der Export gilt erst als erfolgreich, wenn PEERfect die gespeicherte Datei erneut einliest, entschlüsselt und den enthaltenen Recovery-Schlüssel kryptografisch gegen den erwarteten öffentlichen Vertrauensanker prüft.
+- Nach erfolgreicher Prüfung zeigt PEERfect den Speicherort/Dateinamen und eine klare Aufforderung, eine zweite Kopie auf einem getrennten Medium anzulegen.
+- Das Kennwort muss separat und sicher aufbewahrt werden. Datei ohne Kennwort bzw. Kennwort ohne Datei reicht nicht zur Wiederherstellung.
+- Temporäre Klartext-Schlüsselkopien werden nur so kurz wie technisch erforderlich im Arbeitsspeicher gehalten und anschließend bestmöglich entfernt; dies ist keine Garantie gegen Speicherabbilder oder kompromittierte Geräte.
+
+### Wiederherstellung auf einem neuen Smartphone
+1. Nutzer wählt „Vorhandene Identität wiederherstellen“.
+2. Er wählt die Datei `PEERfect_Recovery.pfr` aus und gibt das separate Kennwort ein.
+3. PEERfect entschlüsselt und prüft das Format sowie den Recovery-Schlüssel gegen die im Kontaktvertrauen verankerte öffentliche Recovery-Autorität.
+4. Das neue Gerät erzeugt eine neue Geräte-ID und ein neues nicht exportierbares Android-Keystore-Geräteschlüsselpaar.
+5. Das neue Gerät beweist mit dem Recovery-Schlüssel die Profilkontinuität; der private Recovery-Schlüssel wird nur vorübergehend für diesen Nachweis geladen.
+6. Jeder bestehende Kontakt erhält über den bekannten direkten Kontaktweg eine Anfrage und muss das neue Gerät einzeln annehmen oder ablehnen.
+7. Erst nach individueller Annahme wird die neue Geräte-ID samt vollständigem SPKI-Fingerprint an diesen Kontakt gebunden.
+
+**Sicherheitsgrenzen und Hinweise:**
+- Eine Recovery-Datei, die ausschließlich auf dem verlorenen Smartphone liegt, hilft bei Verlust oder Defekt dieses Smartphones nicht. PEERfect muss deshalb ausdrücklich zur zweiten Kopie auf einem getrennten Medium auffordern.
+- Bei Verlust der Datei oder Vergessen des Kennworts und gleichzeitigem Verlust aller vertrauenswürdigen Altgeräte ist die alte Profilidentität nicht sicher wiederherstellbar.
+- Die Recovery-Datei stellt keine lokalen Chats, Gruppeninhalte oder Dateien wieder her; Datenmigration/Archiv bleibt ein separater Vorgang.
+- Besitz der Recovery-Datei allein schaltet keinen Kontakt frei und gewährt keinen Zugriff auf Kontaktinhalte.
+- Die Endung `.pfr` ist kein Sicherheitsmerkmal; Sicherheit entsteht ausschließlich durch geprüfte Verschlüsselung, Kennwortschutz, Integritätsprüfung und das fortbestehende Einzelannahme-Verfahren.
+
+**Weiterhin offen:** konkrete interoperable PKCS#8-Verschlüsselungsparameter/KDF, Kennwort-Mindestanforderungen und UX, sichere Dateiauswahl-/Export-API, Ausschluss von App-Backup und Geräteübertragung, Recovery-Key-Rotation/Widerruf sowie Tests auf API 29 und aktuellen Android-Versionen.
