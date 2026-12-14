@@ -677,3 +677,51 @@ In keinem dieser Fälle darf PEERfect stillschweigend einen neuen Schlüssel unt
 - Android Backup-Sicherheitsbest Practices: https://developer.android.com/privacy-and-security/risks/backup-best-practices
 
 **Status:** Schlüsselrotation und Recovery technisch voruntersucht und als Vorschlag festgehalten. Noch keine verbindliche Entscheidung zum Rotationsintervall, zur Kontaktbestätigung regulärer Rotationen oder zu Nutzer-Datenarchiven. Keine App-Implementierung, kein Prototyp, keine Builds, keine Tests und keine GitHub Actions.
+
+
+## 19. Profil-Recovery-Schlüssel und Smartphone-Wechsel – verbindliche Produktentscheidung
+
+**Entscheidung:** PEERfect erhält einen separaten, vom Nutzer offline aufzubewahrenden Profil-Recovery-Schlüssel. Es gilt ausdrücklich Variante A: Der Recovery-Schlüssel weist die Kontinuität der Profilidentität nach, ersetzt aber niemals die individuelle Annahme durch jeden bestehenden Kontakt.
+
+### Ersteinrichtung
+- Bei der ersten Einrichtung wird zusätzlich zur Geräteidentität eine separate Profil-Recovery-Autorität erzeugt.
+- Der Recovery-Schlüssel ist kryptografisch zufällig und ausreichend stark; er wird nicht aus einem frei gewählten, möglicherweise schwachen Passwort abgeleitet.
+- PEERfect stellt ihn in einer sicher speicherbaren Wiederherstellungsform mit Integritäts-/Prüfmerkmal bereit. Der Nutzer wird ausdrücklich aufgefordert, ihn offline und getrennt vom Smartphone aufzubewahren.
+- Der Recovery-Privatschlüssel wird weder an einen PEERfect-Server noch an Kontakte oder Cloud-Dienste übertragen und gehört nicht in Android Auto Backup.
+- Kontakte speichern beim ursprünglichen, bestätigten Kontaktaufbau den öffentlichen Profil-Recovery-Vertrauensanker zusammen mit der bestätigten Profilidentität. Der private Recovery-Schlüssel bleibt geheim.
+- Der Recovery-Schlüssel ist weder TLS-Geräteschlüssel noch TSL1-Lizenzschlüssel noch APK-Signaturschlüssel.
+
+### Smartphone-Wechsel
+1. Auf dem neuen Smartphone wählt der Nutzer „Vorhandene Identität wiederherstellen“ und gibt den gespeicherten Recovery-Schlüssel ein bzw. importiert ihn.
+2. Das neue Smartphone erzeugt eine neue Geräte-ID und ein eigenes, nicht exportierbares Geräteschlüsselpaar im Android Keystore. Der alte private Geräteschlüssel wird nicht kopiert.
+3. Das neue Gerät beweist mit einer kryptografischen Signatur über eine frische, kontextgebundene Challenge den Besitz der Profil-Recovery-Autorität.
+4. Über einen bereits bekannten direkten Kontaktweg wird jedem bisherigen Kontakt eine Gerätewechsel-Anfrage übermittelt. Der Recovery-Nachweis zeigt, dass die Anfrage zur zuvor bestätigten Profilidentität gehört.
+5. Jeder Kontakt entscheidet separat und ausdrücklich. Vor seiner Annahme gibt es für diesen Kontakt keine SecureSession und keinen Zugriff auf Chats, Gruppen, Anrufe oder Dateien.
+6. Nach Annahme wird die neue Geräte-ID samt vollständigem Geräteschlüssel-Fingerprint an genau diesen Kontakt gebunden. Die Annahme wird lokal protokolliert und bei nächster direkter Verbindung synchronisiert.
+
+### Vorgesehene Kontaktmeldung
+**„[Anzeigename] hat sein Smartphone gewechselt und möchte wieder mit dir verbunden werden.“**
+
+Aktionen:
+- **„Benutzer wieder annehmen“**
+- **„Ablehnen“**
+
+Die Oberfläche darf ergänzend kenntlich machen: „Profil-Recovery erfolgreich verifiziert“. Das ist ein Identitätskontinuitätsnachweis, keine automatische Kontaktfreigabe. Die Meldung darf keine Annahme suggerieren, die bereits erfolgt wäre.
+
+### Sicherheits- und Fehlerregeln
+- Recovery-Schlüssel allein schaltet keinen Kontakt frei und gewährt keinen Zugriff auf Kontaktinhalte.
+- Jede Anfrage bindet mindestens Profilkennung, neue Geräte-ID, neuen SPKI-Fingerprint, Schlüsselversion, Challenge/Nonce, Anfrage-ID und Protokollkontext. Wiederverwendung oder Replay einer alten Anfrage wird abgewiesen.
+- Recovery-Material wird niemals als Geräteschlüssel wiederverwendet oder in eine TLS-Sitzungsschlüsselableitung eingebaut.
+- Ein kompromittierter Recovery-Schlüssel kann falsche Gerätewechsel-Anfragen mit gültigem Profilkontinuitätsnachweis ermöglichen. Deshalb muss die UI die neue Geräteidentität sichtbar machen und die individuelle Kontaktentscheidung erhalten bleiben. Ein Verfahren zur Erneuerung/Widerrufung des Recovery-Vertrauensankers ist gesondert festzulegen.
+- Ohne Recovery-Schlüssel und ohne noch verfügbares vertrauenswürdiges Altgerät kann die alte Profilidentität nicht sicher wiederhergestellt werden. Dann muss eine neue Profilidentität erstellt und bei Kontakten neu bestätigt werden.
+- Ein Recovery-Schlüssel stellt keine verlorenen lokalen Chat-/Dateidaten wieder her. Datenmigration/Backup bleibt ein getrenntes Konzept.
+- Es gibt weiterhin keinen zentralen Server, keine zentrale Kontaktliste, keine Signalisierung, keinen STUN/TURN-/Relay- oder Cloud-Fallback. Die Anfrage kann nur über einen verfügbaren direkten Kontaktweg zugestellt werden; andernfalls bleibt sie lokal ausstehend.
+
+### Noch zu spezifizieren
+- Konkretes Recovery-Schlüsselformat und geprüfte Standardkodierung inklusive Prüfsumme.
+- Erzeugungs-, Anzeige-, Bestätigungs- und sichere Import-/Eingaberoutine.
+- Rotation und Widerruf des Profil-Recovery-Vertrauensankers, insbesondere bei Verlust oder Kompromittierung.
+- Umgang mit parallelen Gerätewechsel-Anfragen und bereits angenommenen/abgelehnten Anfragen.
+- Ob und wie ein optionales verschlüsseltes Nutzerdatenarchiv unabhängig vom Recovery-Schlüssel angeboten wird.
+
+**Status:** Variante A und die individuelle Kontaktannahme sind verbindlich entschieden. Die konkrete Kryptografie-/Formatwahl und Implementierung bleiben offen. Keine Implementierung freigegeben.
