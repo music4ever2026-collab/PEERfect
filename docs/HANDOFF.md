@@ -452,3 +452,14 @@ Verbindliche Planungsrichtung:
 **Wichtige technische Grenze:** Ohne zentralen Push-/Signalisierungsdienst kann PEERfect ein ausgeschaltetes, vollständig beendetes oder nicht direkt erreichbares Gerät nicht zuverlässig aus der Ferne wecken. Sofortige Zustellung/Anrufbarkeit darf nicht versprochen werden. Direkte Verbindungsstrategie und Android-Hintergrundverhalten müssen vor Implementierung praktisch validiert werden. Wenn keine direkte Verbindung möglich ist, gibt es keinen Relay-Fallback.
 
 **Status:** Produktumfang und empfohlene erste Ausbaustufe dokumentiert; Protokoll, Hintergrundverhalten und Android-Konformität bleiben technische Prüfaufgaben. Keine App-Implementierung, Builds oder GitHub Actions gestartet.
+
+
+## Ergänzung vom 14.12.2026 – Sicherheit und Privatsphäre der Einzelchats
+
+Das Konzept ist in [docs/SICHERHEIT_UND_PRIVATSPHAERE_EINZELCHATS.md](SICHERHEIT_UND_PRIVATSPHAERE_EINZELCHATS.md) ausgearbeitet. Es umfasst E2EE und Geräteidentität, Schlüsselwechsel/Widerruf, Nachrichtenstatus, Lesebestätigungen, lokale Pending-Warteschlange, regelmäßige Onlineabfrage aller Kontakte, Status „Unbekannt“, Löschen, Blockieren/Melden, Weiterleitungen, Screenshots und lokale Chatdaten.
+
+**Verbindliche Nutzerentscheidung zur Erreichbarkeit:** PEERfect soll alle bestätigten Kontakte regelmäßig prüfen – unabhängig davon, ob Pending-Nachrichten existieren. Das Intervall soll auswählbar sein (z. B. 10 Sekunden, 30 Sekunden, 1 Minute, 5 Minuten oder eigene Zeit). Pending-Nachrichten bleiben lokal beim Absender und werden bei erfolgreicher direkter Verbindung übertragen. Ein fehlgeschlagener Direktversuch ist kein Beweis für Offline; bei NAT/CGNAT, Firewall oder fehlender direkter Route wird „Unbekannt“ statt eines erfundenen Offline-Status angezeigt. Android kann Hintergrundprüfungen verzögern oder begrenzen; die gewählte Frequenz ist daher keine Garantie für sekundengenaue Ausführung.
+
+**Einzelchat-Sicherheitsleitplanken:** Keine zentrale Nachrichtenablage, kein Relay, keine Cloud-Sicherung. Lesebestätigungen sollen abschaltbar sein. Löschfunktionen müssen klar zwischen lokalem Löschen und einer nicht garantierbaren Löschung beim Empfänger unterscheiden. Blockieren ist getrennt von Stummschalten. Meldungen erfolgen nicht heimlich an einen Server. Screenshots können nicht zuverlässig verhindert werden.
+
+**Status:** Produktanforderungen dokumentiert; E2EE-Protokoll, Schlüsselverwaltung, Android-Hintergrundabfrage und rein dezentrale Umsetzung bleiben vor Implementierung technisch zu prüfen. Keine App-Implementierung, Builds oder GitHub Actions gestartet.
