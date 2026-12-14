@@ -400,3 +400,35 @@ Der Nutzer hat festgelegt, dass PEERfect alle drei folgenden Möglichkeiten zum 
 **UI-Vorschlag:** Auf der Kontaktseite werden drei verständlich beschriftete Aktionen angeboten: „Per QR-Code verbinden“, „Einladungslink teilen“ und „Geräte in der Nähe finden“. Jede Aktion erhält eine kurze Erklärung, wann sie sinnvoll ist. Keine der drei Optionen wird als technisch zuverlässiger oder garantiert erfolgreich dargestellt, bevor sie praktisch getestet wurde.
 
 **Status:** Produktentscheidung für alle drei gleichberechtigten Kontaktwege samt Grundverhalten bestätigt. Konkrete Android-Verfahren, Handshake-/Verbindungsprotokoll, Offline-Verhalten und Sicherheitsprüfung bleiben technische Prüfaufgaben. Keine App-Implementierung, Builds oder GitHub Actions gestartet.
+
+
+## Verbindliche Konzeptkorrektur vom 14.12.2026 – Kontaktauffindbarkeit und Status
+
+Die frühere Einstellung „Für niemanden sichtbar“ als globale Auffindbarkeitssperre ist durch die inzwischen festgelegte Kontaktlogik überholt: Es gibt keine öffentliche Nutzersuche und kein globales Nutzerverzeichnis. Kontakte werden ausschließlich über die bestätigten Wege QR-Code, persönlichen Einladungslink oder lokale Geräteerkennung hinzugefügt. Die eigene Kontaktliste enthält nur bereits bestätigte Kontakte. „Sichtbarkeit“ ist daher künftig als **Verbindungs-/Anwesenheitsstatus**, nicht als globale Auffindbarkeit zu verstehen.
+
+Verbindliche Statusauswahl:
+- **Online**
+- **Beschäftigt**
+- **Offline**
+- **Als Offline anzeigen**
+
+Bei **„Als Offline anzeigen“** sehen bestätigte Kontakte weder den aktuellen Online-Status noch „Zuletzt online“ oder sonstige Hinweise auf die letzte Aktivität. Bestehende Kontakte bleiben bestehen; Nachrichten und Anrufe bleiben grundsätzlich möglich, sofern eine direkte Verbindung zustande kommt.
+
+Zusätzlich kann jeder Nutzer freiwillig einen persönlichen Statustext setzen, ändern oder löschen, z. B. „Bin unterwegs“, „Zeit mit der Familie“ oder „Melde mich später“. Keine Pflicht zur Eingabe.
+
+## Ergänzung vom 14.12.2026 – Persönliche automatische Antworten mit Ivy
+
+Geplant ist eine optionale Funktion **„Automatische Antworten mit Ivy“**. Jeder Nutzer kann beliebig viele eigene Antworttexte mit Namen/Vorlagen anlegen, bearbeiten und löschen. Beispiele: Schlafenszeit, Arbeit, beschäftigt, Urlaub, unterwegs oder eine vollständig frei formulierte Antwort. Ivy ist die Absenderin; der Inhalt stammt vom Nutzer.
+
+- Antworten können manuell aktiviert/deaktiviert werden.
+- Optionale Zeitpläne und Ablaufzeiten sind vorgesehen.
+- Eine automatische Antwort soll nicht bei jeder eingehenden Nachricht erneut gesendet werden; eine Begrenzung pro Kontakt/Zeitraum ist vorgesehen, konkrete Intervalle sind offen.
+- Gruppenverhalten wird getrennt geregelt, damit keine ungefragten Antworten auf jede Gruppennachricht erfolgen.
+- Keine automatische Antwort darf nicht freigegebene private Informationen offenlegen.
+- Keine Server-/Relay-Antwort und keine Zwischenspeicherung: Antworten sind nur möglich, wenn die direkte Geräteverbindung und die App-/Android-Hintergrundbedingungen es zulassen. Sofortige Erreichbarkeit bei ausgeschaltetem oder nicht erreichbarem Gerät darf nicht versprochen werden.
+
+**Noch offen:** Ob persönliche Statusnachrichten und automatische Antworten bei „Als Offline anzeigen“ ebenfalls verborgen bzw. standardmäßig deaktiviert werden. Diese Wechselwirkung muss vor der Implementierung eindeutig und datenschutzfreundlich festgelegt werden.
+
+Details: [docs/STATUS_UND_AUTOMATISCHE_ANTWORTEN.md](STATUS_UND_AUTOMATISCHE_ANTWORTEN.md)
+
+**Status:** Produktgrundidee für Anwesenheitsstatus, persönliche Statusnachrichten und selbst verfasste Ivy-Antworten aufgenommen. Detailregeln und technische Android-Umsetzung offen. Keine App-Implementierung, Builds oder GitHub Actions gestartet.
