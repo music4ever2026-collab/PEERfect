@@ -403,7 +403,9 @@ Bis diese Punkte geklärt und die TLS-/Keystore-Machbarkeit nachgewiesen sind, b
 
 **Als Architekturvorschlag ausgearbeitet:** Geräteidentität, gegenseitige Authentisierung, Android Keystore, TLS 1.3/mTLS, Zertifikatsbindung, Mehrgeräte-Grundmodell, Schlüsselwechsel/Widerruf, Replay-Schutz, Session-Neuaufbau, Wiederaufnahme und Bedrohungsmodell.
 
-**Noch nicht abschließend freigegeben:** Mindest-Android-Version, Mehrgeräte-Delegation, konkrete Zertifikats-/TrustManager-Implementierung, Rotationstakt, Recovery und Widerrufsverteilung.
+**Bereits verbindlich entschieden:** Mindest-Android-Version Android 10 (API 29), TLS 1.3 als SecureSession-Mindestanforderung.
+
+**Noch nicht abschließend freigegeben:** Mehrgeräte-Delegation, konkrete Zertifikats-/TrustManager-Implementierung, Rotationstakt, Recovery und Widerrufsverteilung.
 
 **Nicht durchgeführt:** App-Code, Bibliotheksintegration, Prototyp, Build, Tests oder GitHub Actions.
 
