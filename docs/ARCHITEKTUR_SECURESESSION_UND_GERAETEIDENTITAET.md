@@ -495,3 +495,101 @@ Ein selbstsigniertes Geräte-Zertifikat wird nicht über eine allgemeine öffent
 **Abnahmekriterien:** TLS 1.3 in beiden Rollen; gegenseitige Zertifikatsauthentisierung; exakt gepinnter SPKI-Schlüssel; erfolgreiche Signatur mit nicht exportierbarem Keystore-Schlüssel; kein Schlüsselmaterial außerhalb des Keystores; alle Negativtests brechen geschlossen ab.
 
 **Status nach der Recherche:** Der reguläre Android-/Conscrypt-JSSE-Weg ist technisch plausibel und durch den Conscrypt-Quellcode als Integrationsmuster gestützt. Eine Freigabe für Implementierung ist noch nicht erteilt. Der API-29-Gerätetest und das konkrete Zertifikats-/TrustManager-Profil bleiben zwingend offen. Keine App-Implementierung, kein Prototyp, keine Builds, keine Tests und keine GitHub Actions wurden gestartet.
+
+
+---
+
+## 17. Vorschlag – PEERfect-Gerätezertifikat und Pinning-TrustManager
+
+**Recherche- und Entwurfsstand: 14.12.2026.** Dies ist ein konkreter Sicherheitsvorschlag für den isolierten Machbarkeitstest, noch keine Implementierungsfreigabe. Die endgültige Kompatibilität der Zertifikatserweiterungen, KeyManager-Auswahl und TrustManager-Aufrufe muss auf Android 10/API 29 sowie weiteren Plattformen getestet werden.
+
+### 17.1 Zertifikatsprofil – ein Zertifikat für beide TLS-Rollen
+
+Ein Gerät verwendet dasselbe Geräteidentitätszertifikat für TLS-Client- und TLS-Serverauthentisierung. Das Zertifikat ist ein selbstsigniertes End-Entity-Zertifikat und keine CA.
+
+| Feld / Erweiterung | Vorgeschlagener Wert |
+|---|---|
+| X.509-Version | v3 |
+| Subject / Issuer | Identisch; neutraler, nicht personenbezogener Name, z. B. `CN=PEERfect Device` |
+| Subject Public Key | EC, NIST P-256 / `secp256r1` |
+| Certificate Signature | ECDSA mit SHA-256 |
+| Serial Number | Kryptografisch zufällige positive 128-Bit-Zahl; niemals Standardwert 1; höchstens 20 Oktette |
+| Basic Constraints | Kritisch, `CA=FALSE` |
+| Key Usage | Kritisch, ausschließlich `digitalSignature` |
+| Extended Key Usage | `id-kp-clientAuth` und `id-kp-serverAuth`; keine weiteren Zwecke und insbesondere kein `anyExtendedKeyUsage` |
+| Subject Key Identifier | Aus dem öffentlichen Schlüssel abgeleitet |
+| Authority Key Identifier | Auf denselben Geräteschlüssel bezogen, da selbstsigniert |
+| Subject Alternative Name | Kein DNS-Name und keine IP-Adresse; PEERfect identifiziert den Peer ausschließlich über den bestätigten Schlüssel-Fingerprint, nicht über wechselnde Netzwerkadressen |
+| Gültigkeit | Vorgeschlagene Obergrenze: 2 Jahre; `notBefore` mit begrenztem Vorlauf (z. B. 24 Stunden) gegen geringe Uhrabweichungen. Schlüsselrotation bleibt eine eigene Entscheidung. |
+
+**Begründung:** TLS 1.3 verwendet bei diesem EC-Schlüssel digitale Signaturen. Der Schlüssel wird nicht für Zertifikatsausstellung, Schlüsseltransport, Datenverschlüsselung oder CA-Funktionen freigegeben. Da dasselbe Zertifikat in beiden Rollen eingesetzt wird, müssen beide EKU-Zwecke enthalten sein. RFC 5280 verlangt, dass Key Usage und EKU gemeinsam eingehalten werden; EKU darf die Verwendung nicht über die angegebenen Zwecke hinaus erweitern.
+
+Der Zertifikatsname ist bewusst kein Nutzername und keine Kontaktadresse. Die Geräte-ID wird zusätzlich im geschützten PEERfect-Protokollhandshake geprüft und nicht aus Subject/CN abgeleitet. Der SPKI-Fingerprint ist der primäre kryptografische Identitätsanker.
+
+### 17.2 Erzeugung und Ablage
+
+- EC-P-256-Schlüsselpaar direkt im Android Keystore erzeugen.
+- Private Key nur mit Signaturzweck und SHA-256-Digest verwenden; keine interaktive Authentisierung für jede TLS-Signatur, sofern die App-Hintergrundverbindung funktionieren soll. Diese bewusste Entscheidung wird im Bedrohungsmodell dokumentiert.
+- Für die X.509-v3-Erweiterungen ist zu prüfen, ob das Android-generierte Zertifikat genügt. Falls nicht, wird ein geprüftes Zertifikatsbauwerkzeug verwendet, das nur die ASN.1-/X.509-Struktur erstellt und die Signatur über `Signature` mit dem nicht exportierbaren Keystore-`PrivateKey` ausführen lässt. Keine eigene Implementierung von ECDSA oder ASN.1.
+- Das fertige öffentliche Zertifikat kann als Zertifikatskette dem vorhandenen Keystore-Key-Alias zugeordnet werden. Android dokumentiert den Austausch des Zertifikats; die konkrete Kombination mit einem nicht exportierbaren AndroidKeyStore-`PrivateKey` muss auf API 29 verifiziert werden. Es darf niemals ein neuer exportierbarer Schlüssel als Ersatz erzeugt werden.
+- Nach dem Setzen der Kette erneut aus dem Keystore lesen und prüfen, dass der Public Key im Zertifikat exakt zum Public Key des ursprünglichen Schlüsselpaares passt und die private Schlüsselreferenz weiterhin dieselbe Keystore-Identität bezeichnet.
+
+**Wichtige API-29-Prüfung:** Die öffentliche `KeyStore.setKeyEntry`-Signatur allein beweist nicht, dass jede AndroidKeyStore-Implementierung eine Zertifikatsketten-Ersetzung mit einem nicht exportierbaren PrivateKey unterstützt. Androids Plattformquellcode kennt einen Sonderpfad für bereits im Android Keystore liegende Schlüssel; das Verhalten muss dennoch auf API 29 und OEM-Geräten getestet werden. Falls die Ketten-Ersetzung scheitert, wird kein Schlüssel exportiert. Dann wird die TLS-KeyManager-Integration mit dem vom Android Keystore bereitgestellten Zertifikat neu bewertet; fehlende Erweiterungen dürfen nicht durch gelockerte Vertrauensregeln kompensiert werden.
+
+### 17.3 TrustManager – ausschließlich kontaktgebundenes Pinning
+
+Der TrustManager wird nicht als globaler Trust-all-Manager gebaut. Für jede geplante Peer-Verbindung wird eine eng begrenzte Prüfinstanz mit dem erwarteten Kontakt-/Geräte-Pin und dessen Freigabestatus gebunden. Ohne bekannten und freigegebenen Pin darf keine TLS-Verbindung als SecureSession gelten.
+
+Für Serverzertifikate und Clientzertifikate gelten dieselben Zertifikatsregeln; die jeweiligen JSSE-Callbacks `checkServerTrusted` und `checkClientTrusted` werden beide streng implementiert.
+
+Prüfreihenfolge:
+
+1. Kette ist nicht null und enthält exakt ein Zertifikat (selbstsigniertes Geräte-Endzertifikat; keine unerwartete CA-Kette).
+2. Zertifikat ist zeitlich gültig; eine nicht plausible Geräteuhr führt zu einem geschlossenen Fehler, nicht zum Überspringen der Gültigkeitsprüfung.
+3. Subject und Issuer stimmen überein.
+4. Zertifikatssignatur wird mit dem enthaltenen Public Key verifiziert.
+5. Public Key ist EC auf NIST P-256 / `secp256r1`; Signaturalgorithmus entspricht ECDSA mit SHA-256.
+6. Basic Constraints ist vorhanden und weist `CA=FALSE` aus.
+7. Key Usage ist vorhanden und erlaubt `digitalSignature`; keine CA-/Schlüsseltransport-Verwendung.
+8. EKU enthält genau die vorgesehenen TLS-Zwecke `clientAuth` und `serverAuth`; unbekannte oder zusätzliche Zwecke werden abgewiesen.
+9. Keine unbekannte kritische Zertifikatserweiterung.
+10. SHA-256 über die DER-kodierte SubjectPublicKeyInfo (SPKI) stimmt konstantzeitlich verglichen mit dem lokal gespeicherten Fingerprint des individuell freigegebenen Geräts überein.
+11. Anschließend prüft der PEERfect-Handshake Geräte-ID, Schlüsselversion, Kontaktbezug und Freigabestatus. Erst danach wird SecureSession freigegeben.
+
+Der Pin muss vor dem Handshake aus dem lokalen Kontakt-/Gerätespeicher stammen und an genau diesen erwarteten Peer gebunden sein. Ein vom Gegenüber während des Handshakes gelieferter Pin darf den gespeicherten Pin niemals ersetzen. Pin-Änderungen sind ein eigener Schlüsselwechsel- und Bestätigungsprozess.
+
+### 17.4 JSSE-/TLS-Einstellungen und Fehlerverhalten
+
+- TLS-Protokoll ausschließlich TLS 1.3.
+- Serverseite verlangt Clientauthentisierung zwingend (`needClientAuth=true`); optionale Clientauthentisierung ist ausgeschlossen.
+- Beide Seiten validieren das Peer-Zertifikat über denselben kontaktgebundenen Pin-Grundsatz.
+- Keine öffentliche CA-Vertrauensliste als Ersatz für den Geräte-Pin; kein Trust-all und kein automatisches Akzeptieren selbstsignierter Zertifikate.
+- Keine DNS-/IP-Hostname-Identität: PEERfect verwendet rohe direkte Peer-Verbindungen und authentisiert die Geräteidentität über SPKI-Pinning. Netzwerkadresse, Port und Subject/CN sind keine Identitätsbeweise.
+- `getAcceptedIssuers()` und die Zertifikatsauswahl des Client-KeyManagers müssen gemeinsam getestet werden, damit die Clientseite ihr Gerätezertifikat bei TLS-1.3-mTLS tatsächlich präsentiert.
+- `X509ExtendedTrustManager` kann Socket-/Engine-Kontext berücksichtigen; jede Überladung muss dieselben Pin-Prüfungen durchführen. Eine nicht implementierte Überladung darf nicht versehentlich auf eine permissive Standardimplementierung fallen.
+- Fehler wie unbekannter Pin, Pin-Mismatch, Zertifikatsablauf, fehlerhafte Signatur, fehlende Clientauthentisierung, unzulässige Key Usage/EKU oder falsche Geräte-ID beenden den Handshake bzw. verhindern die Freigabe der SecureSession. Keine Ausweichroute.
+
+### 17.5 Abnahmetests für Zertifikat und TrustManager
+
+- Zertifikat mit gültiger Selbstsignatur, passender EKU und Key Usage wird bei korrektem Pin in Client- und Serverrolle akzeptiert.
+- Zertifikat mit korrektem Pin, aber ungültiger Selbstsignatur wird abgewiesen.
+- Zertifikat mit gültiger Signatur, aber falschem Pin wird abgewiesen.
+- Falsche Kurve, falscher Signaturalgorithmus, CA=TRUE, fehlendes `digitalSignature`, fehlende clientAuth/serverAuth-EKU und zusätzliche unzulässige EKU werden abgewiesen.
+- Abgelaufenes und noch nicht gültiges Zertifikat wird abgewiesen.
+- Leere, mehrgliedrige oder unerwartete Zertifikatskette wird abgewiesen.
+- Fehlendes Clientzertifikat wird vom Server abgewiesen.
+- Richtiger Schlüssel mit falscher Geräte-ID oder Schlüsselversion wird vor Feature-Freigabe abgewiesen.
+- Zertifikatsketten-Ersetzung im Android Keystore erhält den nicht exportierbaren Schlüssel und die Signaturfähigkeit; andernfalls wird der alternative sichere Weg geprüft, nicht die Schlüssel-Exportierung.
+- Android 10/API 29 und mehrere neuere Android-/OEM-/TEE-/StrongBox-Konfigurationen.
+
+**Status:** Zertifikatsprofil und TrustManager-Verhalten sind als konkreter Vorschlag spezifiziert. Noch keine endgültige Freigabe, kein Code, kein Prototyp und kein Geräte-/Emulatortest. Die zwei Jahre Zertifikatsgültigkeit sind ein Vorschlagswert und keine bereits festgelegte Schlüsselrotationsentscheidung.
+
+### 17.6 Technische Referenzen
+
+- Android Keystore / Zertifikat ersetzen: https://developer.android.com/privacy-and-security/keystore
+- Android `KeyGenParameterSpec` und Bedingungen für gültige Selbstsignatur: https://developer.android.com/reference/android/security/keystore/KeyGenParameterSpec
+- Android `KeyStore.setKeyEntry`: https://developer.android.com/reference/java/security/KeyStore#setKeyEntry(java.lang.String,java.security.Key,char[],java.security.cert.Certificate[])
+- Android `X509TrustManager`: https://developer.android.com/reference/javax/net/ssl/X509TrustManager
+- Android Warnung vor unsicheren TrustManager-Implementierungen: https://developer.android.com/privacy-and-security/risks/unsafe-trustmanager
+- RFC 5280, insbesondere Key Usage, Extended Key Usage und Zertifikatsseriennummer: https://www.rfc-editor.org/rfc/rfc5280
+- BSI TR-02103, TLS-Zertifikatsprofile: https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/Publikationen/TechnischeRichtlinien/TR02103/BSI-TR-02103.pdf
