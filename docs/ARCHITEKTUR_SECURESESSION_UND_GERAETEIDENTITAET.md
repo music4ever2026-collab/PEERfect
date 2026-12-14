@@ -731,11 +731,23 @@ Die Oberfläche darf ergänzend kenntlich machen: „Profil-Recovery erfolgreich
 
 **Verbindliche Produktentscheidung:** Der Nutzer darf die verschlüsselte Profil-Recovery-Datei direkt im lokalen Handyspeicher ablegen und später selbst auf ein weiteres sicheres Medium kopieren.
 
-### Dateiname und Endung
+### Dateiname und standardisiertes Containerformat
 - Vorgeschlagener Standarddateiname: `PEERfect_Recovery.pfr`.
-- Die Endung `.pfr` kennzeichnet ein PEERfect-Recovery-Artefakt. Sie ist eine PEERfect-Dateiendung und behauptet nicht, dass der Inhalt ein neues kryptografisches Standardformat sei.
-- Das genaue Dateiformat bleibt standardbasiert: vorgesehen ist ein verschlüsselter PKCS#8-Private-Key-Container; konkrete KDF-, Verschlüsselungs- und Parameterwahl müssen vor Implementierung sicherheitsgeprüft und auf Android-Kompatibilität geprüft werden.
-- Keine selbst entwickelte Kryptografie und kein selbst erfundener Verschlüsselungscontainer.
+- Die Endung `.pfr` kennzeichnet ein PEERfect-Recovery-Artefakt; sie ist keine eigene kryptografische Formatdefinition.
+- **Container:** CMS `AuthEnvelopedData` nach RFC 5083, mit AES-GCM nach RFC 5084. Der verschlüsselte Inhalt ist ein DER-kodierter PKCS#8-`PrivateKeyInfo`-Datensatz.
+- **Passwortempfänger:** CMS `PasswordRecipientInfo` nach RFC 3211 mit PBKDF2-HMAC-SHA-256. Der zufällige Content-Encryption-Key wird mit AES-256 Key Wrap nach RFC 3394 geschützt.
+- Damit stammen Container, Passwortempfänger, Schlüsselableitung, Schlüssel-Wrapping und authentisierte Inhaltsverschlüsselung aus veröffentlichten Standards. Keine selbst entwickelte Kryptografie und kein selbst erfundener Verschlüsselungscontainer.
+
+### Festgelegtes kryptografisches Profil – Recovery-Datei Version 1
+- PBKDF2: HMAC-SHA-256, **600.000 Iterationen**, Salt **16 Byte**, abgeleiteter KEK **32 Byte**.
+- Passwortempfänger: AES-256 Key Wrap (RFC 3394) zum Wrapping eines frisch erzeugten Content-Encryption-Keys.
+- Content-Encryption-Key: kryptografisch zufällig, **32 Byte und pro Export neu**.
+- Inhaltsverschlüsselung: **AES-256-GCM**, Nonce **12 Byte**, Authentisierungstag **16 Byte**.
+- Alle Zufallswerte werden mit einem kryptografisch sicheren Zufallszahlengenerator erzeugt. Schlüssel/Nonce-Paare dürfen niemals wiederverwendet werden.
+- Kennwort wird als Unicode-NFC normalisiert und UTF-8-kodiert; keine stille Leerzeichenentfernung oder sonstige überraschende Kennwortänderung.
+- Kennwort-Mindestlänge: **16 Unicode-Zeichen**. Empfehlung: ein Passwortmanager-generiertes Kennwort mit mindestens 20 Zeichen oder mindestens fünf zufällige Wörter. PEERfect zeigt eine Kennwortstärke-/Bestätigungshilfe, speichert das Kennwort aber nicht.
+- Parser akzeptiert keine schwächeren KDF-/Cipher-Profile, keine unbekannten Algorithmen und keine stillen Downgrades. Für Iterationswerte gelten sichere Unter- und Obergrenzen, damit manipulierte Parameter weder die Sicherheit absenken noch unbeschränkte Rechenlast auslösen.
+- Version 1 verwendet keine Argon2id-Erweiterung innerhalb dieses CMS-Profils. PBKDF2 wird hier bewusst gewählt, weil es als KDF für CMS PasswordRecipientInfo standardisiert ist und die interoperable Standardkombination mit AES Key Wrap ermöglicht. Eine spätere Änderung erfordert eine neue explizite Formatversion und Kompatibilitätsprüfung.
 
 ### Ablage auf dem Smartphone
 - PEERfect bietet beim Erstellen/Exportieren einen bewussten Speicherdialog an und schlägt den lokalen Gerätespeicher vor (z. B. Dokumente oder Downloads).
@@ -743,29 +755,40 @@ Die Oberfläche darf ergänzend kenntlich machen: „Profil-Recovery erfolgreich
 - Die Recovery-Datei darf nicht als Klartext im App-Verzeichnis oder in einem temporären Export liegen bleiben.
 - PEERfect lädt die Datei nicht selbst zu Cloud-Diensten hoch und nimmt sie nicht in das automatische Android-App-Backup auf. Die konkrete Backup-/Transfer-Ausschlussstrategie muss für die unterstützten Android-Versionen und OEMs geprüft werden.
 - Wenn der Nutzer im Speicherdialog bewusst einen Cloud- oder synchronisierten Speicheranbieter auswählt, muss PEERfect dies klar kenntlich machen; empfohlen bleibt eine lokale/offline Ablage.
-- Die Datei ist selbst dann verschlüsselt, wenn sie auf dem Telefon verbleibt. Das separate Kennwort darf weder im Dateinamen noch in derselben Datei oder einem automatischen Backup abgelegt werden.
+- Das separate Kennwort darf weder im Dateinamen noch in derselben Datei oder einem automatischen Backup abgelegt werden.
 
 ### Schutz und erfolgreicher Export
 - Das Recovery-Kennwort wird separat vom Nutzer festgelegt und muss ausreichend stark sein. PEERfect darf es nicht zusammen mit der Recovery-Datei speichern.
-- Der Export gilt erst als erfolgreich, wenn PEERfect die gespeicherte Datei erneut einliest, entschlüsselt und den enthaltenen Recovery-Schlüssel kryptografisch gegen den erwarteten öffentlichen Vertrauensanker prüft.
+- AES-GCM-Authentisierung muss vor Freigabe irgendwelcher entschlüsselten Daten erfolgreich geprüft werden. Bei falschem Kennwort, Manipulation, beschädigtem Container oder ungültigen Parametern wird die Datei vollständig abgewiesen; keine Teilverarbeitung und keine aussagekräftigen Detailfehler, die Offline-Angriffe erleichtern.
+- Danach prüft PEERfect die DER-Struktur und den Schlüsseltyp (separater EC-P-256-Profil-Recovery-Schlüssel), leitet den öffentlichen Schlüssel ab und vergleicht ihn exakt mit dem im lokalen Kontaktvertrauen verankerten Recovery-Public-Key.
+- Zusätzlich wird eine frische, kontextgebundene Signaturprobe verlangt. Der Export gilt erst als erfolgreich, wenn PEERfect die gespeicherte Datei erneut einliest, authentisiert entschlüsselt und den enthaltenen Schlüssel gegen den erwarteten öffentlichen Vertrauensanker prüft.
 - Nach erfolgreicher Prüfung zeigt PEERfect den Speicherort/Dateinamen und eine klare Aufforderung, eine zweite Kopie auf einem getrennten Medium anzulegen.
-- Das Kennwort muss separat und sicher aufbewahrt werden. Datei ohne Kennwort bzw. Kennwort ohne Datei reicht nicht zur Wiederherstellung.
 - Temporäre Klartext-Schlüsselkopien werden nur so kurz wie technisch erforderlich im Arbeitsspeicher gehalten und anschließend bestmöglich entfernt; dies ist keine Garantie gegen Speicherabbilder oder kompromittierte Geräte.
 
 ### Wiederherstellung auf einem neuen Smartphone
 1. Nutzer wählt „Vorhandene Identität wiederherstellen“.
 2. Er wählt die Datei `PEERfect_Recovery.pfr` aus und gibt das separate Kennwort ein.
-3. PEERfect entschlüsselt und prüft das Format sowie den Recovery-Schlüssel gegen die im Kontaktvertrauen verankerte öffentliche Recovery-Autorität.
-4. Das neue Gerät erzeugt eine neue Geräte-ID und ein neues nicht exportierbares Android-Keystore-Geräteschlüsselpaar.
-5. Das neue Gerät beweist mit dem Recovery-Schlüssel die Profilkontinuität; der private Recovery-Schlüssel wird nur vorübergehend für diesen Nachweis geladen.
-6. Jeder bestehende Kontakt erhält über den bekannten direkten Kontaktweg eine Anfrage und muss das neue Gerät einzeln annehmen oder ablehnen.
-7. Erst nach individueller Annahme wird die neue Geräte-ID samt vollständigem SPKI-Fingerprint an diesen Kontakt gebunden.
+3. PEERfect prüft zunächst Formatversion und begrenzte Parameterwerte, authentisiert und entschlüsselt den CMS-Container und prüft den enthaltenen PKCS#8-Schlüssel.
+4. Der öffentliche Schlüssel muss exakt dem im Kontaktvertrauen verankerten Profil-Recovery-Public-Key entsprechen.
+5. Das neue Gerät erzeugt eine neue Geräte-ID und ein neues nicht exportierbares Android-Keystore-Geräteschlüsselpaar.
+6. Das neue Gerät beweist mit dem Recovery-Schlüssel die Profilkontinuität; der private Recovery-Schlüssel wird nur vorübergehend für diesen Nachweis geladen.
+7. Jeder bestehende Kontakt erhält über den bekannten direkten Kontaktweg eine Anfrage und muss das neue Gerät einzeln annehmen oder ablehnen.
+8. Erst nach individueller Annahme wird die neue Geräte-ID samt vollständigem SPKI-Fingerprint an diesen Kontakt gebunden.
 
 **Sicherheitsgrenzen und Hinweise:**
 - Eine Recovery-Datei, die ausschließlich auf dem verlorenen Smartphone liegt, hilft bei Verlust oder Defekt dieses Smartphones nicht. PEERfect muss deshalb ausdrücklich zur zweiten Kopie auf einem getrennten Medium auffordern.
 - Bei Verlust der Datei oder Vergessen des Kennworts und gleichzeitigem Verlust aller vertrauenswürdigen Altgeräte ist die alte Profilidentität nicht sicher wiederherstellbar.
 - Die Recovery-Datei stellt keine lokalen Chats, Gruppeninhalte oder Dateien wieder her; Datenmigration/Archiv bleibt ein separater Vorgang.
 - Besitz der Recovery-Datei allein schaltet keinen Kontakt frei und gewährt keinen Zugriff auf Kontaktinhalte.
-- Die Endung `.pfr` ist kein Sicherheitsmerkmal; Sicherheit entsteht ausschließlich durch geprüfte Verschlüsselung, Kennwortschutz, Integritätsprüfung und das fortbestehende Einzelannahme-Verfahren.
+- Die Endung `.pfr` ist kein Sicherheitsmerkmal; Sicherheit entsteht durch den standardisierten CMS-Container, die authentisierte AES-GCM-Verschlüsselung, die Passwortableitung, den Public-Key-Abgleich und das fortbestehende Einzelannahme-Verfahren.
 
-**Weiterhin offen:** konkrete interoperable PKCS#8-Verschlüsselungsparameter/KDF, Kennwort-Mindestanforderungen und UX, sichere Dateiauswahl-/Export-API, Ausschluss von App-Backup und Geräteübertragung, Recovery-Key-Rotation/Widerruf sowie Tests auf API 29 und aktuellen Android-Versionen.
+### Technische Freigabebedingungen vor Implementierung
+- Die konkrete CMS-/ASN.1-Implementierung muss aus einer gepflegten, geprüften Kryptografiebibliothek stammen; keine Eigenimplementierung von CMS, PBKDF2, AES-GCM oder AES Key Wrap.
+- Kompatibilität und Interoperabilität sind auf Android API 29 sowie aktuellen Android-Versionen praktisch nachzuweisen. Android stellt `EncryptedPrivateKeyInfo` bereit; daraus folgt jedoch keine Garantie, dass das vollständige CMS-Profil auf jedem Provider ohne zusätzliche Bibliothek verfügbar ist.
+- Negativtests müssen falsches Kennwort, manipulierten Ciphertext, veränderten Authentisierungstag, ungültige ASN.1-/CMS-Strukturen, unbekannte Algorithmen, zu niedrige/zu hohe Iterationswerte und falschen Recovery-Public-Key abdecken.
+- Export/Import muss auf mindestens zwei getrennten Geräten erfolgreich getestet werden, einschließlich Prüfung, dass kein privater Recovery-Schlüssel dauerhaft im Klartext gespeichert wird.
+- Bis diese Nachweise vorliegen, ist das Profil eine verbindliche Architekturvorgabe, aber keine Behauptung bereits nachgewiesener Android-Kompatibilität.
+
+**Referenzstandards und Leitlinien:** RFC 3211 (CMS PasswordRecipientInfo), RFC 3394 (AES Key Wrap), RFC 5083 (CMS AuthEnvelopedData), RFC 5084 (AES-GCM in CMS), RFC 8018 (PBKDF2) sowie OWASP Password Storage Cheat Sheet (PBKDF2-HMAC-SHA-256 Work-Factor-Leitwert).
+
+**Weiterhin offen:** konkrete Bibliothekswahl und API-29-/OEM-Interoperabilitätsnachweis, Kennwort-UX, sichere Dateiauswahl-/Export-API, Ausschluss von App-Backup und Geräteübertragung, Recovery-Key-Rotation/Widerruf sowie praktische Sicherheits- und Negativtests.
