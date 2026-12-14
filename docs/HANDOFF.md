@@ -463,3 +463,18 @@ Das Konzept ist in [docs/SICHERHEIT_UND_PRIVATSPHAERE_EINZELCHATS.md](SICHERHEIT
 **Einzelchat-Sicherheitsleitplanken:** Keine zentrale Nachrichtenablage, kein Relay, keine Cloud-Sicherung. Lesebestätigungen sollen abschaltbar sein. Löschfunktionen müssen klar zwischen lokalem Löschen und einer nicht garantierbaren Löschung beim Empfänger unterscheiden. Blockieren ist getrennt von Stummschalten. Meldungen erfolgen nicht heimlich an einen Server. Screenshots können nicht zuverlässig verhindert werden.
 
 **Status:** Produktanforderungen dokumentiert; E2EE-Protokoll, Schlüsselverwaltung, Android-Hintergrundabfrage und rein dezentrale Umsetzung bleiben vor Implementierung technisch zu prüfen. Keine App-Implementierung, Builds oder GitHub Actions gestartet.
+
+
+## Ergänzung vom 14.12.2026 – technische Machbarkeitsprüfung direkter Verbindungen
+
+Die Recherche ist in [docs/TECHNISCHE_MACHBARKEIT_DIREKTVERBINDUNGEN.md](TECHNISCHE_MACHBARKEIT_DIREKTVERBINDUNGEN.md) dokumentiert.
+
+**Zentrale Erkenntnis:** Unter der strikten Vorgabe ohne PEERfect- oder fremde Infrastruktur, Rendezvous, STUN, TURN und Relay kann PEERfect lokale Direktverbindungen (WLAN-NSD/mDNS, Bluetooth) sowie bestimmte direkte Internetverbindungen bei bekanntem und erreichbarem Endpunkt unterstützen. Eine allgemeine automatische Onlineabfrage aller Internetkontakte ist damit jedoch nicht zuverlässig möglich: IP-/Portdaten können veralten, NAT/CGNAT und Firewalls blockieren eingehende Verbindungen, und ein statischer QR-/Einladungslink aktualisiert Netzwerkdaten nicht nach einem Netzwechsel.
+
+**Android-Grenze:** WorkManager PeriodicWorkRequest hat mindestens 15 Minuten Intervall und ist nicht sekundengenau. 10-/30-Sekunden-Abfragen können daher nicht als garantierte Hintergrundfunktion zugesagt werden. Aktive Prüfungen im Vordergrund oder über einen zulässigen sichtbaren Foreground Service sind separat zu prüfen und haben Akku-/Systemgrenzen.
+
+**Statusmodell:** Online nur bei frischem authentisiertem Nachweis; Offline nur bei eindeutiger Grundlage; fehlgeschlagene Direktversuche/Timeouts ergeben „Unbekannt“, nicht automatisch Offline. Pending bleibt eine verschlüsselte lokale Ausgangswarteschlange und wird nur bei erfolgreicher direkter Verbindung übertragen.
+
+**Wichtiger Zielkonflikt:** Vollständige Infrastrukturunabhängigkeit und automatische regelmäßige Onlineanzeige/zuverlässige Zustellung über beliebige Internetnetze sind mit den bisher bestätigten Mitteln nicht gleichzeitig allgemein erreichbar. Die Recherche ändert die Nutzerentscheidung nicht; keine Infrastruktur wird ohne ausdrückliche Freigabe ergänzt.
+
+**Status:** Dokumentationsbasierte Vorprüfung abgeschlossen; kein Praxistest und keine Implementierung. Vor Architekturfreigabe muss der Zielkonflikt bewusst entschieden werden. Keine Builds oder GitHub Actions gestartet.
