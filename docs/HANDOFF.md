@@ -713,3 +713,12 @@ Die Recherche und der Architekturvorschlag stehen in [docs/ARCHITEKTUR_SECURESES
 - [ ] Review der konkretisierten Entwurfsparameter und anschließender isolierter Machbarkeitstest (TLS/Keystore/Pinning, danach CMS-Import/-Export auf API 29+). App-Umsetzung nicht freigegeben; keine Build-/Action-Ausführung und keine Geräteversuche.
 
 Nächster sinnvoller Arbeitsschritt: den Pairing-/Einladungspfad und die isolierten Machbarkeitstestfälle als technische Abnahmespezifikation finalisieren. Erst nach Freigabe Implementierung des kleinsten Sicherheitskerns.
+
+
+## Ergänzung vom 26.12.2026 – Pairing und Sicherheits-Gates
+
+- [x] Auf Basis des verifizierten Recovery-Commits `9d31ea38f9239805db9e1865811191c0470da563` die [Pairing-Architektur mit Prüfplan](ARCHITEKTUR_PAIRING_UND_SICHERHEITSPRUEFPLAN.md) ausgearbeitet: drei Kontaktwege, beidseitiger Kandidaten-Pin-Abgleich, getrennte TLS-Pairing-Sitzung, zweckgebundene Einmal-Einladung, individuelle gegenseitige Annahme, Replay- und Abbruchregeln.
+- [x] G0–G8 als nachvollziehbare Abnahmereihenfolge dokumentiert. Keine Infrastruktur oder automatische Vertrauensübertragung hinzugefügt.
+- [ ] Provider-/API-29-Machbarkeitstest mit synthetischen Testschlüsseln als nächste echte Entwicklungsetappe nach Freigabe. Kein App-Code, Build, Test oder Action im jetzigen Dokumentationspaket.
+
+Main bleibt unverändert. Die Produktvorgaben sind verbindlich, konkrete technische Prototyp-Parameter sind zu verifizieren. Benutzer hat am 26.12. ausdrücklich die technischen Detailentscheidungen delegiert; Architektur- und Sicherheitsgrenzen bleiben erhalten.

@@ -11,6 +11,7 @@ PEERfect ist ein deutschsprachiger Android-Entwurf für Einzelchats, Gruppen, Da
 - [Aktueller Arbeitsstand / Handoff](docs/HANDOFF.md)
 - [SecureSession und Geräteidentität](docs/ARCHITEKTUR_SECURESESSION_UND_GERAETEIDENTITAET.md)
 - [Recovery, Schlüsselrotation und Backup](docs/ARCHITEKTUR_RECOVERY_ROTATION_UND_BACKUP.md)
+- [Pairing und Sicherheits-Prüfplan](docs/ARCHITEKTUR_PAIRING_UND_SICHERHEITSPRUEFPLAN.md)
 - [Direkte Verbindungen und Grenzen](docs/TECHNISCHE_MACHBARKEIT_DIREKTVERBINDUNGEN.md)
 - [Verbindungsmanager](docs/ARCHITEKTUR_ZENTRALER_VERBINDUNGSMANAGER.md)
 - [Kontakte und Einladungen](docs/KONTAKTE_EINLADUNGEN_GERAETE.md)

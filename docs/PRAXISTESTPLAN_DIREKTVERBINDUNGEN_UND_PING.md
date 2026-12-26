@@ -123,3 +123,8 @@ Diese Punkte werden erst nach Dokumentenprüfung und Praxistests festgelegt. Die
 ## Verbindliche Statuskorrektur vom 14.12.2026
 
 Die Statusauswertung kennt ausschließlich **Online**, **Beschäftigt** und **Unbekannt**. Einen Status „Offline“ gibt es nicht. Auch ein ausgeschaltetes oder force-gestopptes Gerät wird auf der Kontaktseite als Unbekannt dargestellt, weil PEERfect dessen tatsächlichen Zustand nicht zuverlässig feststellen kann. „Als Offline anzeigen“ führt ebenfalls ausschließlich zu Unbekannt.
+
+
+## Ergänzung 26.12.2026 – Sicherheit vor Netztests
+
+Vor dem ersten realen Ping sind die Sicherheits-Gates G1–G4 des [Pairing- und Sicherheits-Prüfplans](ARCHITEKTUR_PAIRING_UND_SICHERHEITSPRUEFPLAN.md) nachzuweisen. Recovery separat mit G5 abnehmen. Netzwerk- und Geräteprüfungen folgen G6/G7; keine fremden Endpunkte, keine Routeränderungen ohne Freigabe. Testresultate bleiben offen bis echte Messungen vorliegen.
