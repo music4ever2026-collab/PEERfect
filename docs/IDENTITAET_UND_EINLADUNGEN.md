@@ -86,7 +86,7 @@ Bevorzugter Ablauf, wenn ein vertrauenswürdiges Gerät noch verfügbar ist:
 2. Neues Gerät zeigt eine kurzlebige QR-Kopplungs-Challenge.
 3. Ein bereits vertrauenswürdiges Gerät scannt den Code und authentisiert den Kopplungsvorgang direkt.
 4. Der Nutzer bestätigt das neue Gerät ausdrücklich.
-5. Der neue öffentliche Geräteschlüssel wird an die bestehende Vertrauensbeziehung gebunden.
+5. Das Altgerät stellt den neuen öffentlichen Geräteschlüssel vor. Jeder bisherige Kontakt muss seine eigene Bindung an das neue Gerät ausdrücklich bestätigen.
 6. Private Geräteschlüssel werden nicht kopiert.
 
 Freiwilliges Wiederherstellungspaket:
@@ -102,8 +102,8 @@ Freiwilliges Wiederherstellungspaket:
 1. Konkretes, direktes Einladungspaket für Link und QR einschließlich Ablauf, Widerruf und Replay-Schutz.
 2. Direkter Austausch aktueller Verbindungsparameter ohne zentrale Signalisierung.
 3. Exakte Bindung von Kontaktannahme und Geräte-Fingerprint an SecureSession.
-4. Mehrgeräte-Delegation: Einzelbestätigung jedes neuen Geräts oder später eine gesondert geprüfte Profil-Root-Key-Hierarchie.
-5. Recovery-Format und Schlüsselrotation.
+4. Erledigt: Einzelbestätigung jedes neuen Geräts durch jeden Kontakt; keine Profil-Root-Key-Delegation.
+5. Recovery-Format und Schlüsselrotation: [Entwurf vom 26.12.](ARCHITEKTUR_RECOVERY_ROTATION_UND_BACKUP.md); Review und Gerätetest offen.
 6. Dezentrale Gruppenverteilung, Gruppenbeitritt und Schlüsselwechsel.
 7. Praktische Android-Kompatibilität von NSD, Wi-Fi Direct und Bluetooth.
 

@@ -64,10 +64,10 @@ Bevorzugter Ablauf, wenn ein vertrauenswürdiges Gerät noch verfügbar ist:
 3. Ein bereits vertrauenswürdiges Gerät scannt den Code.
 4. Beide Geräte authentisieren den direkten Kopplungsvorgang.
 5. Das bestehende Gerät zeigt das neue Gerät an und verlangt eine ausdrückliche Bestätigung.
-6. Der neue öffentliche Geräteschlüssel wird an die bestehende Vertrauensbeziehung gebunden.
+6. Das Altgerät stellt den neuen öffentlichen Geräteschlüssel vor; die jeweilige Kontaktbindung entsteht erst durch individuelle Annahme.
 7. Private Geräteschlüssel werden nicht kopiert.
 
-Mehrgeräte-Delegation und die Frage, ob jeder Kontakt das neue Gerät einzeln bestätigen muss, bleiben vor Implementierung zu entscheiden. Ein neuer Gerätename oder dieselbe Profilzuordnung reicht niemals als Vertrauensnachweis.
+Verbindlich seit 14.12.: Jeder bestehende Kontakt bestätigt jedes neue Gerät einzeln und ausdrücklich. Eine Kopplungsbestätigung auf dem Altgerät ist nur eine Vorstellung und vererbt keine Kontaktfreigaben. Ein neuer Gerätename oder dieselbe Profilzuordnung reicht niemals als Vertrauensnachweis.
 
 ## 7. Geräteübersicht und Verlust
 
@@ -94,7 +94,7 @@ Wird ein Gerät entfernt oder als verloren gemeldet:
 
 Ohne Telefonnummer, E-Mail-Adresse oder einen unabhängigen Identitätsnachweis muss eine Wiederherstellung vor dem Geräteverlust vorbereitet werden.
 
-Vorgesehen ist ein freiwilliges Wiederherstellungspaket:
+Die separate verschlüsselte Profil-Recovery-Datei ist beschlossen; siehe [Recovery-Spezifikation](ARCHITEKTUR_RECOVERY_ROTATION_UND_BACKUP.md). Sie ist kein Kontaktbackup und gewährt keine Gerätefreigaben. Vorgesehen ist ein freiwilliges Wiederherstellungspaket:
 
 - lokal erzeugt und vom Nutzer selbst sicher aufbewahrt;
 - enthält nur die nach gesondertem Kryptografieentwurf erforderlichen verschlüsselten Wiederherstellungsdaten;
@@ -117,8 +117,8 @@ Wer alle vertrauenswürdigen Geräte und das gültige Wiederherstellungspaket ve
 1. Einladungspaket und Tokenformat einschließlich Ablauf, Widerruf und Replay-Schutz.
 2. Direkter Austausch aktueller Netzwerkparameter ohne zentrale Signalisierung.
 3. Bindung der Kontaktannahme an Geräte-Fingerprint und SecureSession.
-4. Mehrgeräte-Delegation und Schlüsselwechsel.
-5. Recovery-Format und Schutz des Wiederherstellungspakets.
+4. Einzelbestätigung verbindlich; Schlüsselwechsel und Rotation siehe Recovery-Spezifikation, Review offen.
+5. Recovery-Format und Schutz des Wiederherstellungspakets spezifiziert; Bibliotheks-/Gerätetest offen.
 6. Signierte Widerrufe und deren dezentrale Verteilung.
 7. Direkte lokale Discovery über NSD, Wi-Fi Direct und Bluetooth auf realen Android-Geräten.
 8. Gruppenbeitritt und Gruppen-Schlüsselwechsel ohne zentrale Infrastruktur.

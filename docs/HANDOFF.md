@@ -686,8 +686,8 @@ Die Recherche und der Architekturvorschlag stehen in [docs/ARCHITEKTUR_SECURESES
 **Verbindliche kryptografische Architekturvorgabe für Recovery-Datei Version 1:**
 - Standarddatei: `PEERfect_Recovery.pfr`; die Endung ist PEERfect-spezifisch.
 - CMS `AuthEnvelopedData` (RFC 5083) mit AES-256-GCM (RFC 5084), 12-Byte-Nonce und 16-Byte-Tag.
-- CMS `PasswordRecipientInfo` (RFC 3211), PBKDF2-HMAC-SHA-256 mit 600.000 Iterationen, 16-Byte-Salt und 32-Byte abgeleitetem KEK; der pro Export frische 32-Byte Content-Encryption-Key wird mit AES-256 Key Wrap (RFC 3394) geschützt.
-- Verschlüsselter Inhalt: DER-kodierter PKCS#8-`PrivateKeyInfo` des separaten EC-P-256-Profil-Recovery-Schlüssels.
+- CMS `PasswordRecipientInfo` (RFC 3211), PBKDF2-HMAC-SHA-256 mit 600.000 Iterationen, 16-Byte-Salt und 32-Byte abgeleitetem KEK; der pro Export frische 32-Byte Content-Encryption-Key wird mit RFC 3211 PWRI-KEK und AES-256-CBC als innerem Wrap-Algorithmus (korrigiert am 26.12.) geschützt.
+- Verschlüsselter Inhalt: DER-Payload mit PKCS#8-`PrivateKeyInfo` des separaten EC-P-256-Profil-Recovery-Schlüssels und minimalen Profilmetadaten (präzisiert am 26.12.).
 - Kennwort mindestens 16 Unicode-Zeichen; empfohlen Passwortmanager-generiert mit mindestens 20 Zeichen oder mindestens fünf zufällige Wörter. NFC-normalisieren und UTF-8-kodieren; nicht speichern oder gemeinsam mit der Datei ablegen.
 - Keine schwächeren Profile, unbekannten Algorithmen oder stillen Downgrades. KDF-Parameter müssen zugleich gegen unbeschränkte Rechenlast begrenzt werden.
 - Argon2id wird nicht in dieses CMS-Profil eingebaut; PBKDF2 ist hier bewusst die standardisierte KDF für CMS PasswordRecipientInfo und interoperables Passwort-Key-Wrapping.
@@ -701,3 +701,15 @@ Die Recherche und der Architekturvorschlag stehen in [docs/ARCHITEKTUR_SECURESES
 **Arbeitsregeln eingehalten:** Vor der Änderung wurde `development` mit dem zuletzt bekannten Stand `cd53f295d88799d4993a0b0179922d6e0450d9f0` verglichen (identisch, keine fremden Commits). Die beiden Dateien wurden frisch abgerufen; ihre aktuellen Blob-SHAs werden für die Updates verwendet. Nur SecureSession-Architektur und Handoff werden ergänzt.
 
 **Nicht durchgeführt:** Keine App-Implementierung, kein Prototyp, keine Builds, keine Tests und keine GitHub Actions. `main` blieb unangetastet.
+
+
+## Ergänzung vom 26.12.2026 – Recovery-Konzept konsolidiert
+
+**Ausgangsstand verifiziert:** development `df2bf5541529c1b684c7c32c6e6ba11f4bfa1e72` entspricht der letzten dokumentierten Arbeit; main `129277b77aefc2e934ac7260249c3566d4ff1bd2`. Alle vorhandenen geänderten Dateien wurden mit aktuellem Blob-SHA und vollständiger Dateigröße geprüft.
+
+- [x] Standardkonflikt RFC3394/RFC3211 im Passwortempfänger korrigiert; sonstiges AES-GCM/PBKDF2-Sicherheitsprofil bleibt erhalten.
+- [x] [Recovery-Spezifikation](ARCHITEKTUR_RECOVERY_ROTATION_UND_BACKUP.md) ergänzt: minimale verschlüsselte Profil-ID/Version/SPKI/PKCS#8, konkrete Bibliothekskandidaten, reguläre Rotation vs. Kompromittierung, Konflikt-/Rollback-Schutz, getrennte Kontaktwiederannahme, Backup und lokale Speicher-/Kennwort-UX. Keine automatische Kontaktwiederherstellung ohne direkte Erreichbarkeit; keine zentrale Infrastruktur.
+- [x] Ältere widersprüchliche Mehrgeräte-Passagen in Kontakt-/Identitätsdokumenten korrigiert.
+- [ ] Review der konkretisierten Entwurfsparameter und anschließender isolierter Machbarkeitstest (TLS/Keystore/Pinning, danach CMS-Import/-Export auf API 29+). App-Umsetzung nicht freigegeben; keine Build-/Action-Ausführung und keine Geräteversuche.
+
+Nächster sinnvoller Arbeitsschritt: den Pairing-/Einladungspfad und die isolierten Machbarkeitstestfälle als technische Abnahmespezifikation finalisieren. Erst nach Freigabe Implementierung des kleinsten Sicherheitskerns.
